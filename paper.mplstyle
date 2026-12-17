@@ -1,0 +1,75 @@
+# paper.mplstyle — 論文圖共用樣式
+# 參考：SciencePlots（garrettj403/SciencePlots，MIT）的 science／nature 樣式，
+#       以及 Nature、ACS、Elsevier、RSC、Wiley 的作者圖片須知。
+# 字級在 figkit.setup() 裡依期刊再設定一次，這裡是預設值（pt，指印出來的最終大小）。
+
+# ---- 字體：無襯線（Arial／Helvetica），期刊普遍要求 ----
+font.family        : sans-serif
+font.sans-serif    : Arial, Helvetica, Liberation Sans, DejaVu Sans
+font.size          : 7
+axes.labelsize     : 7
+axes.titlesize     : 7
+xtick.labelsize    : 7
+ytick.labelsize    : 7
+legend.fontsize    : 6.5
+# 數學式（上下標、希臘字母）也用 Arial，才不會和其他字混成兩種字體
+mathtext.fontset   : custom
+mathtext.rm        : Arial
+mathtext.it        : Arial:italic
+mathtext.bf        : Arial:bold
+mathtext.sf        : Arial
+mathtext.cal       : Arial:italic
+mathtext.default   : regular
+axes.unicode_minus : True
+
+# ---- 座標軸：細框、刻度朝內、上下左右都有刻度（物理／材料類期刊常見）----
+axes.linewidth     : 0.6
+axes.labelpad      : 2.5
+axes.prop_cycle    : cycler('color', ['0072B2', 'D55E00', '009E73', 'CC79A7', 'E69F00', '56B4E9', '000000'])
+xtick.direction    : in
+ytick.direction    : in
+xtick.top          : True
+ytick.right        : True
+xtick.major.size   : 3
+ytick.major.size   : 3
+xtick.minor.size   : 1.6
+ytick.minor.size   : 1.6
+xtick.major.width  : 0.6
+ytick.major.width  : 0.6
+xtick.minor.width  : 0.5
+ytick.minor.width  : 0.5
+xtick.minor.visible: True
+ytick.minor.visible: True
+xtick.major.pad    : 2.5
+ytick.major.pad    : 2.5
+
+# ---- 線和點 ----
+lines.linewidth        : 1.0
+lines.markersize       : 3.5
+lines.markeredgewidth  : 0.6
+errorbar.capsize       : 2
+patch.linewidth        : 0.6
+hatch.linewidth        : 0.5
+
+# ---- 圖例：不要外框 ----
+legend.frameon       : False
+legend.handlelength  : 1.6
+legend.handletextpad : 0.5
+legend.borderaxespad : 0.4
+legend.labelspacing  : 0.35
+legend.columnspacing : 1.0
+
+# ---- 版面與輸出 ----
+figure.facecolor                 : white
+figure.dpi                       : 150
+figure.constrained_layout.use    : True
+figure.constrained_layout.h_pad  : 0.02
+figure.constrained_layout.w_pad  : 0.02
+figure.constrained_layout.hspace : 0.04
+figure.constrained_layout.wspace : 0.04
+savefig.dpi                      : 600
+savefig.facecolor                : white
+# 字型嵌成 TrueType（42），PDF 拿進 Affinity／Illustrator 時文字還能編輯
+pdf.fonttype                     : 42
+ps.fonttype                      : 42
+svg.fonttype                     : none

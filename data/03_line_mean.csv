@@ -1,0 +1,16 @@
+material,anneal_T,value,error
+Sample A,300,8.946,0.585
+Sample A,400,12.13,0.24
+Sample A,500,13.84,0.299
+Sample A,600,13.235,0.894
+Sample A,700,7.954,0.722
+Sample B,300,8.135,1.163
+Sample B,400,13.918,0.619
+Sample B,500,18.446,1.227
+Sample B,600,18.611,1.384
+Sample B,700,13.329,0.929
+Sample C,300,6.288,0.214
+Sample C,400,12.177,1.375
+Sample C,500,18.29,1.27
+Sample C,600,23.919,1.816
+Sample C,700,17.823,0.666
