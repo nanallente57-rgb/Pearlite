@@ -2100,6 +2100,10 @@ def render_multi(doc):
                     a.set_position(new)
     if o.get("align_charts") is not False:              # 沒設、空值＝開（App 打開時存的是空值）
         _align_plot_areas(groups, span, order, cell_rect, outside, band / H)
+    if getattr(fig, "_pearlite_names", None):
+        fig.draw_without_rendering()
+        for top, names in fig._pearlite_names:              # 線掃的區域名稱：格子大小定了再推開一次
+            _spread_labels(fig, top, names)
     if o.get("sb_match") is not False:
         _match_bars(fig)
     if links and o.get("zoom_lines") is not False:
@@ -2622,6 +2626,23 @@ def _photo_strip(img, p0, u, L, d0, d1, xl, hfrac):
     return np.asarray(im.crop(box)), hs / s                 # 照片條、照片條的高（X 軸單位）
 
 
+def fit_scan(doc, path):
+    """照片有比例（儀器資訊）、數據有距離：掃描線該多長就知道了。回傳放在照片正中間、長度正確的一條橫線（比例），不知道就 None"""
+    meta = photo_meta(path) if doc else None
+    if not meta or not meta.get("nm"):
+        return None
+    df = frame(doc, "profile", numeric=("x",))
+    nm = UNIT_NM.get(_unit_of(doc["options"].get("xlabel", "")).strip())
+    if df.empty or "x" not in df or not nm:
+        return None
+    L = float(df["x"].max() - df["x"].min()) * nm / meta["nm"]     # 幾個像素
+    x0, y0, x1, y1 = meta.get("content") or [0, 0, meta["w"], meta.get("scan_h") or meta["h"]]
+    if not 0.03 * (x1 - x0) <= L <= 0.98 * (x1 - x0):      # 太短點不到、比照片還長：多半不是同一張
+        return None
+    cx, cy = (x0 + x1) / 2 / meta["w"], (y0 + y1) / 2 / meta["h"]
+    return [cx - L / 2 / meta["w"], cy, cx + L / 2 / meta["w"], cy]
+
+
 def _unit_of(label, default="μm"):
     m = re.search(r"\(([^()]*)\)\s*$", label or "")
     return m.group(1) if m else default
@@ -2819,6 +2840,29 @@ def autofill(doc, key):
             "rows": [[_fmt(a), _fmt(b), lab] for a, b, lab in auto_regions(*pr)]}
 
 
+def _spread_labels(fig, ax, texts, gap=3.0):
+    """窄區域的名稱比區域還寬：左右推開到不重疊（差距平分），不超出圖的兩側太多；整排真的放不下就維持原位"""
+    if len(texts) < 2:
+        return
+    rr, inv = fig.canvas.get_renderer(), ax.transData.inverted()
+    b = sorted(([*t.get_window_extent(rr).intervalx, t] for t in texts), key=lambda v: v[0])
+    g = gap * fig.dpi / 72
+    box, w = ax.get_window_extent(rr), [v[1] - v[0] for v in b]
+    lo, hi = min(box.x0, b[0][0]), max(box.x1, b[-1][1])
+    if sum(w) + g * (len(b) - 1) > hi - lo or all(p[1] + g * 0.5 <= q[0] for p, q in zip(b, b[1:])):
+        return
+    x = [v[0] for v in b]
+    for _ in range(60):
+        for i in range(len(x) - 1):
+            d = x[i] + w[i] + g - x[i + 1]
+            if d > 0:
+                x[i] -= d / 2; x[i + 1] += d / 2
+        x[0] = max(x[0], lo); x[-1] = min(x[-1], hi - w[-1])
+    for xi, wi, v in zip(x, w, b):
+        v[2].set_ha("center")
+        v[2].set_x(inv.transform((xi + wi / 2, box.y1))[0])
+
+
 def render_linescan(doc):
     o = doc["options"]
     df = frame(doc, "profile", numeric=("x",))
@@ -2838,7 +2882,7 @@ def render_linescan(doc):
     k = int(float(o.get("smooth") or 0))
     norm = bool(o.get("normalize"))
     ys = {el: _smooth(df[el].to_numpy(float), k) for el in elems}
-    img = None if in_panel() else _load_photo(o.get("photo"))
+    img = _load_photo(o.get("photo"))
     layout = o.get("layout", "overlay")
     if layout == "photo":                                  # 舊的「照片上」＝疊加＋照片
         layout = "overlay"
@@ -2846,25 +2890,37 @@ def render_linescan(doc):
     if xl[1] - xl[0] <= 0:                                 # 只有一個點：前後各留一點
         xl = [xl[0] - 0.5, xl[1] + 0.5]
     regions = _regions(o, frame(doc, "regions", numeric=("x0", "x1")))
-    if layout == "overlay" and img is not None:            # 疊加＋照片＝曲線直接畫在照片上
+    if layout == "overlay" and img is not None and not in_panel():      # 疊加＋照片＝曲線直接畫在照片上
         return _linescan_on_photo(o, x, ys, elems, img)
     stack = layout == "stack" and len(elems) > 1 and not in_panel()
     rows = len(elems) if stack else 1
     strip_pos = o.get("strip_pos", "top") if img is not None and float(np.nanmax(x)) > float(np.nanmin(x)) else "none"
-    if in_panel():                                         # 拼版：畫進那一格，疊在一起
+    strip = None
+    if strip_pos != "none":                                # 照片條：沿掃描線截一段，寬度和 X 軸對齊
+        p0, p1, L, u, n = _scan_px(o, img)
+        xs0, xs1 = float(np.nanmin(x)), float(np.nanmax(x))
+        strip, _ = _photo_strip(img, p0, u, L, xs0, xs1, xl, o.get("strip_h") or 0.12)
+        strip_wh = STRIP_RATIO * (xs1 - xs0) / (xl[1] - xl[0])       # 照片條的高÷寬（固定）
+    if in_panel():                                         # 拼版：畫進那一格，曲線疊在一起，照片條貼在上緣
         fig, ax, o = setup(doc, aspect=0.72)
         axes, strip_ax = [ax], None
+        if strip is not None:
+            strip_pos = "top"
+            from matplotlib.transforms import Bbox
+            strip_ax = ax.inset_axes([0, 1, 1, 0.1])       # 掛在這一格的座標軸上：格子怎麼縮放、對齊都跟著
+
+            def above(_, __, ax=ax, wh=strip_wh):
+                q, (fw, fh) = ax.get_position(), ax.figure.get_size_inches()
+                return Bbox.from_bounds(q.x0, q.y1, q.width, q.width * fw * wh / fh)
+            strip_ax.set_axes_locator(above)
+            strip_ax.set_xlim(*xl); strip_ax.set_xticks([])
+            ax.tick_params(which="both", top=False)
     else:
         _ls_style(o)
         Wmm = fk.width_mm(o.get("width", "single"))
         ph = Wmm * (0.2 if stack else 0.62)               # 每一格的高（mm）
         ratios = [ph] * rows
-        strip = None
-        if strip_pos != "none":                            # 照片條：沿掃描線截一段，寬度和 X 軸對齊
-            p0, p1, L, u, n = _scan_px(o, img)
-            xs0, xs1 = float(np.nanmin(x)), float(np.nanmax(x))
-            strip, _ = _photo_strip(img, p0, u, L, xs0, xs1, xl, o.get("strip_h") or 0.12)
-            strip_wh = STRIP_RATIO * (xs1 - xs0) / (xl[1] - xl[0])   # 照片條的高÷寬（固定）
+        if strip is not None:
             hs = Wmm * 0.8 * strip_wh
             ratios = [hs] + ratios if strip_pos == "top" else ratios + [hs]
         total = sum(ratios) + 13
@@ -2955,7 +3011,7 @@ def render_linescan(doc):
                 t.set_x(xl[0]); t.set_ha("left")
             elif bb.x1 > ab.x1:
                 t.set_x(xl[1]); t.set_ha("right")
-    if strip_ax is not None and not o.get("aspect"):     # 照片條固定大小：照實際軸寬重算高度（排版後再修一次）
+    if strip_ax is not None and not o.get("aspect") and not in_panel():     # 照片條固定大小：照實際軸寬重算高度（排版後再修一次）
         for _ in range(2):
             fig.draw_without_rendering()
             bb = strip_ax.get_window_extent(fig.canvas.get_renderer())
@@ -2971,6 +3027,9 @@ def render_linescan(doc):
             other_px = sum(a_.get_window_extent(fig.canvas.get_renderer()).height for a_ in axes)
             rs[si] = others * want / (other_px or 1)
             gs.set_height_ratios(rs)
+    if names:
+        fig._pearlite_names = getattr(fig, "_pearlite_names", []) + [(top, names)]       # 拼版縮放完還要再推一次
+        _spread_labels(fig, top, names)
     return fig
 
 
@@ -3554,36 +3613,42 @@ def find_overlay(g):
     return int(max(0, rows.min() - 0.012 * H))
 
 
-def parse_edax_linescan(path):
+def parse_edax_linescan(path, table=None):
     """EDAX（Genesis／TEAM）匯出的線掃 csv：前面一段資訊（Start、End＝掃描線在照片上的像素、ImageRes、FieldSize、Mag），
-    後面是表格（Point, Distance, 各元素…, SE1）。回傳 (欄名, 每列, 資訊)；不是這種檔案回傳 None"""
-    raw = Path(path).read_bytes().decode("latin-1", "ignore").replace("\r\n", "\n").replace("\r", "\n")
-    lines = [ln for ln in raw.split("\n") if ln.strip()]
-    if not lines or not lines[0].strip().startswith("LScanVer"):
+    後面是表格（Point, Distance, 各元素…, SE1）。TEAM 也會匯出成 .xls，內容一樣：先讀好的表從 table 傳進來。
+    回傳 (欄名, 每列, 資訊)；不是這種檔案回傳 None"""
+    if table is None:
+        raw = Path(path).read_bytes().decode("latin-1", "ignore").replace("\r\n", "\n").replace("\r", "\n")
+        lines = [[c.strip() for c in ln.split(",")] for ln in raw.split("\n") if ln.strip()]
+    else:
+        lines = [["" if v is None or v != v else f"{v:.10g}" if isinstance(v, float) else str(v).strip() for v in r] for r in table.values.tolist()]
+        lines = [r for r in lines if any(r)]
+    if not lines or not lines[0][0].startswith("LScanVer"):
         return None
     meta, head_i = {}, None
-    for i, ln in enumerate(lines):
-        cells = [c.strip() for c in ln.split(",")]
+    for i, cells in enumerate(lines):
         if cells[0] == "Point":
             head_i = i; break
         vals = [c for c in cells[1:] if c]
         meta[cells[0]] = vals
     if head_i is None:
         return None
-    head = [c.strip() for c in lines[head_i].split(",")]
-    di = head.index("Distance") if "Distance" in head else 1
-    keep = [j for j, h in enumerate(head) if j != di and h not in ("Point", "") and not re.fullmatch(r"(SE|BSE|BS)\d*", h)]
+    head = lines[head_i]
+    di = next((j for j, h in enumerate(head) if h.startswith("Distance")), 1)
+    stop = next((j for j, h in enumerate(head) if j > di and h in ("", "Image")), len(head))      # 再右邊是自己加的計算欄，不是儀器的
+    keep = [j for j, h in enumerate(head[:stop]) if j != di and h not in ("Point", "") and not re.fullmatch(r"(SE|BSE|BS)\d*", h)]
     names = []
     for j in keep:                                      # NbL、W L、FeK → Nb、W、Fe
         m = re.fullmatch(r"([A-Z][a-z]?)\s*([KLM]\w*)?", head[j])
         names.append(m.group(1) if m else head[j])
     rows = []
-    for ln in lines[head_i + 1:]:
-        c = [x.strip() for x in ln.split(",")]
+    for c in lines[head_i + 1:]:
         if len(c) <= max(keep + [di]) or not c[di]:
             continue
         rows.append([c[di]] + [c[j] for j in keep])
     info = {}
+    kind = "".join(meta.get("Data Type", [])[:1]).lower()      # ZafAt、ZafWt…：已經換算成成分
+    info["unit"] = "at%" if kind.endswith("at") else "wt%" if kind.endswith("wt") else None
     try:
         info["start"] = [float(v) for v in meta["Start"][:2]]
         info["end"] = [float(v) for v in meta["End"][:2]]

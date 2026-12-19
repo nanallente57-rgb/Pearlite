@@ -45,7 +45,80 @@ extension UITest {
         await idle(); store.save(); await idle()
     }
 
+    /// README 第一張動圖：儀器給的線掃檔＋照片 → 自動分區 → 對齊照片 → 組圖。素材在 <輸出>/scan（tests/scan_demo.sh 放的公開數據）
+    static func scanDemo(_ w: NSWindow, _ dir: URL) async {
+        func note(_ t: String) {
+            let u = out.appendingPathComponent("scan-log.txt")
+            try? (((try? String(contentsOf: u, encoding: .utf8)) ?? "") + t + "\n").write(to: u, atomically: true, encoding: .utf8)
+        }
+        func grab(_ w: NSWindow, _ name: String) { point(nil, false); RunLoop.main.run(until: Date().addingTimeInterval(0.05)); Self.grab(w, name) }      // 使用者的滑鼠剛好停在圖上也不要泛藍
+        w.setFrame(NSRect(x: 40, y: 60, width: 1280, height: 800), display: true)
+        NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil)
+        guard let ls = store.specs.first(where: { $0.id == "linescan" }), let ph = store.specs.first(where: { $0.id == "photo" }),
+              let mu = store.specs.first(where: { $0.id == "multi" }) else { return }
+        store.newDoc(from: ls); store.setName(N("Line scan across a sub-element", "子單元截面的線掃"))
+        for k in store.doc?.tables.keys.map({ $0 }) ?? [] { store.doc?.tables[k]?.rows = [] }
+        store.doc?.tables["default:profile"]?.columns = ["x"]
+        store.setOptions(["photo": .null, "scan": .null]); store.scheduleRender(immediate: true); await idle()
+        // 1. 匯入 EDAX 的 .xls：元素、距離、單位自動整理；區域自動分
+        offer(await store.readTable(file: dir.appendingPathComponent("scan.xls"))); await wait(1.2); grab(w, "scan-import")
+        pressImport(); await idle(); await wait(1); await idle()
+        store.setOption("hide_elems", .array(["C", "O", "Ga", "Al", "Si", "Au", "Pd"].map { .string($0) })); await idle(); await wait(0.6)
+        store.toast = nil; await wait(0.4); grab(w, "scan-curves")
+        // 2. 加照片：長度照比例設好；從中間拖到掃描的位置，靠近時吸到分層上
+        store.addPhoto(dir.appendingPathComponent("photo.tif")); await idle(); await wait(1.2); store.toast = nil; await wait(0.4)
+        guard let size = store.photoSize(), let from = store.scanGeom(),
+              let t = try? JSONDecoder().decode([Double].self, from: Data(contentsOf: dir.appendingPathComponent("scan.json"))) else { note("沒有照片"); return }
+        var to = from                                    // 真正掃描的位置（儀器截圖比對出來的），故意放偏一點，看吸附拉不拉得回來
+        to.p0 = CGPoint(x: t[0] * size.width, y: t[1] * size.height); to.p1 = CGPoint(x: t[2] * size.width, y: t[3] * size.height)
+        note("長度 \(from.length) 真正的 \(to.length)")
+        let off = 7.0; var near = to; near.p0.x += to.u.dx * off; near.p0.y += to.u.dy * off; near.p1.x += to.u.dx * off; near.p1.y += to.u.dy * off
+        let steps = 16
+        for k in 0...steps {
+            let f = CGFloat(k) / CGFloat(steps), e = f * f * (3 - 2 * f)
+            var g = from
+            g.p0 = CGPoint(x: from.p0.x + (near.p0.x - from.p0.x) * e, y: from.p0.y + (near.p0.y - from.p0.y) * e)
+            g.p1 = CGPoint(x: from.p1.x + (near.p1.x - from.p1.x) * e, y: from.p1.y + (near.p1.y - from.p1.y) * e)
+            store.setScan(store.locked(g), live: true); await wait(0.12)
+            grab(w, String(format: "drag-%02d", k))
+        }
+        let s = snap(store.locked(near), 26)
+        note("放的位置偏了 \(off) 像素；吸附後離真正的位置 \(s.map { String(format: "%.1f 像素", hypot($0.p0.x - to.p0.x, $0.p0.y - to.p0.y)) } ?? "（沒有吸附）")，1 像素＝0.108 µm")
+        store.setScan(store.locked(s ?? to), exact: false); showSnapped(s != nil); await idle(); await wait(0.6); store.toast = nil; await wait(0.3)
+        grab(w, "drag-snap")
+        store.photoEditing = false; store.scheduleRender(immediate: true); await wait(0.6); await idle(); await wait(0.8); grab(w, "scan-aligned")
+        // 3. 區域改成相的名稱，存檔；照片各一張（比例尺自動讀），拼成一張
+        if var r = store.doc?.tables["default:regions"], let c = r.columns.firstIndex(of: "label") {
+            for (i, n) in ["Cu", "Nb", "Nb$_{3}$Sn", "Cu"].enumerated() where r.rows.indices.contains(i) { r.rows[i][c] = n }
+            store.doc?.tables["default:regions"] = r; store.scheduleRender(immediate: true)
+        }
+        await wait(0.6); await idle(); await wait(1); grab(w, "scan-named")
+        let line = store.scanGeom().map { [$0.p0.x / size.width, $0.p0.y / size.height, $0.p1.x / size.width, $0.p1.y / size.height] } ?? t
+        var refs: [String] = []
+        func keep() async { store.save(); await idle(); if let u = store.docURL { refs.append(store.ref(for: u)) } }
+        await keep()
+        for (n, f) in [(N("Whole wire", "整根線材"), "overview.tif"), (N("Sub-element", "子單元"), "photo.tif")] {
+            store.newDoc(from: ph); store.setName(n); store.addMicrograph(dir.appendingPathComponent(f)); await idle(); await wait(1)
+            if f == "photo.tif" {
+                store.setOption("marks", .array([.object(["t": .string("line"), "p": .array(line.map { .number(Double($0)) }), "c": .string("yellow")])])); await idle()
+            }
+            await keep()
+        }
+        store.newDoc(from: mu); store.setName(N("Nb3Sn wire", "Nb3Sn 線材"))
+        if var t = store.doc?.tables["default:panels"], let c = t.columns.firstIndex(of: "fig") {
+            t.rows = Array(t.rows.prefix(3)); for (i, r) in refs.enumerated() where t.rows.indices.contains(i) { t.rows[i][c] = r }
+            store.doc?.tables["default:panels"] = t
+        }
+        store.setOption("layout", .string("AAB;AAC")); store.scheduleRender(immediate: true); await idle(); await wait(1.2); store.toast = nil; await wait(0.4)
+        grab(w, "scan-panels")
+        if let d = store.doc, let plain = try? Engine.plain(d), let r = try? await store.engine.request(["cmd": "render", "doc": plain, "dpi": 400]), let p = r["png"] as? String {
+            try? FileManager.default.copyItem(atPath: p, toPath: out.appendingPathComponent("scan-final.png").path)
+        }
+    }
+
     static func shots(_ w: NSWindow) async {
+        let demo = out.appendingPathComponent("scan")
+        if FileManager.default.fileExists(atPath: demo.path) { await scanDemo(w, demo); return }
         UserDefaults.standard.set("recent", forKey: "libOpen")
         w.setFrame(NSRect(x: 40, y: 60, width: 1280, height: 800), display: true)
         store.newProject(kind: "paper"); store.deactivateProject(); store.toast = nil

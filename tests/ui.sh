@@ -15,7 +15,7 @@ if [[ -z $(find "$T/Contents/MacOS/Pearlite" -newer "$ROOT/tests/ui/UITest.swift
     "$SRC"/*.swift "$ROOT"/tests/ui/*.swift -o "$T/Contents/MacOS/Pearlite"
 fi
 codesign --force --sign - "$T" 2>/dev/null
-DATA=$(mktemp -d)
+DATA=${$(mktemp -d):A}                    # 真正的路徑（/var 是捷徑）：App 才認得出圖庫裡的圖
 "$ROOT/.venv/bin/python" "$ROOT/tests/mock_api.py" 8791 > "$OUT/api.log" 2>&1 & MOCK=$!
 trap "kill $MOCK 2>/dev/null" EXIT
 open -n -g -W "$T" --env UITEST_OUT="$OUT" --env UITEST_ONLY="${UITEST_ONLY:-}" --env UITEST_SHOTS="${UITEST_SHOTS:-}" --env UITEST_HEIGHT="${UITEST_HEIGHT:-}" --env PEARLITE_TEST_ROOT="$DATA" --env PEARLITE_TEST_API=http://127.0.0.1:8791 \

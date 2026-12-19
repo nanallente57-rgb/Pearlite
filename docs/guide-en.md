@@ -92,7 +92,7 @@ Crop… can keep a fixed ratio or magnification. Annotate… adds points, scan l
 
 ### Line scans
 
-Import an EDAX line scan and its photo and scan line come with it. For other software, import or paste the data, then click + Photo to add the photo. Auto-detect in Regions divides the scan by composition, and you can drag the boundaries in the figure.
+Import an EDAX line scan (`.csv` or `.xls`); if the file records the scan position, its photo and scan line come with it. For other software, import or paste the data. Click + Photo to add a photo: if its scale is known, the scan line gets the right length, and you only drag it into place. In a combined figure, the photo strip stays above the curves. Auto-detect in Regions divides the scan by composition, and you can drag the boundaries in the figure.
 
 ## Multi-panel figures
 

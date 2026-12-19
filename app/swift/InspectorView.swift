@@ -263,6 +263,30 @@ struct DataSection: View {
     }
 }
 
+/// 一個接一個排，放不下就換到下一行
+struct FlowRow: Layout {
+    var spacing: CGFloat = 5
+
+    private func place(_ width: CGFloat, _ subviews: Subviews) -> (points: [CGPoint], size: CGSize) {
+        var x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0, right: CGFloat = 0, out: [CGPoint] = []
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            if x > 0, x + s.width > width { x = 0; y += row + spacing; row = 0 }
+            out.append(CGPoint(x: x, y: y))
+            x += s.width + spacing; row = max(row, s.height); right = max(right, x - spacing)
+        }
+        return (out, CGSize(width: right, height: y + row))
+    }
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        place(proposal.width ?? .infinity, subviews).size
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (v, p) in zip(subviews, place(bounds.width, subviews).points) {
+            v.place(at: CGPoint(x: bounds.minX + p.x, y: bounds.minY + p.y), proposal: .unspecified)
+        }
+    }
+}
+
 // ── 要畫哪些欄（線掃的元素）：點一下關掉／打開，數據還在表格裡 ─────────────────────
 struct ColumnChips: View {
     let tableKey: String
@@ -276,8 +300,8 @@ struct ColumnChips: View {
             return []
         }()
         if cols.count > 1 {
-            HStack(spacing: 5) {
-                Text(T("要畫")).font(.callout).foregroundStyle(.secondary)
+            FlowRow(spacing: 5) {                                   // 元素多的時候自動換行（EDS 常有十幾個）
+                Text(T("要畫")).font(.callout).foregroundStyle(.secondary).padding(.vertical, 2).padding(.trailing, 2)
                 ForEach(cols, id: \.self) { c in
                     let on = !hidden.contains(c)
                     Button {
@@ -294,8 +318,8 @@ struct ColumnChips: View {
                     .buttonStyle(.plain)
                     .help(on ? T("點一下不畫 \(c)（數據還在）") : T("點一下畫 \(c)"))
                 }
-                Spacer(minLength: 0)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

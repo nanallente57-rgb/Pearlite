@@ -753,6 +753,8 @@ final class Store: ObservableObject {
         pendingLinescan = nil
         guard doc?.template == "linescan" else { return }
         var kv: [String: JSONValue] = ["xlim": .null]
+        // 已經換算成成分的檔案：Y 軸不是計數（自己改過標題的不動）
+        if let unit = info["unit"] as? String, doc?.options["ylabel"]?.string ?? "" == "Intensity (counts)" { kv["ylabel"] = .string("Content (\(unit))") }
         var note = T("已匯入 EDAX 線掃")
         if let img = info["image"] as? String, let rel = importPhoto(URL(fileURLWithPath: img)),
            let s = info["start"] as? [Double], let e = info["end"] as? [Double], let r = info["res"] as? [Double],

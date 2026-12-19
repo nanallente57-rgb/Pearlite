@@ -10,6 +10,8 @@ import SwiftUI
     static var point: (String?, Bool) -> Void = { _, _ in }
     static var offer: (TableData?) -> Void = { _ in }       // 把辨識好的表格放進表格（出現匯入預覽）
     static var pressImport: () -> Void = {}
+    static var snap: (ScanGeom, CGFloat) -> ScanGeom? = { _, _ in nil }      // 拖掃描線時的吸附：回傳吸到的位置
+    static var showSnapped: (Bool) -> Void = { _ in }
     static var paper = CGRect.zero                       // 畫布上那張圖的位置（視窗座標，左上角為原點）
 
     static func start() { Task { await run(); NSApp.terminate(nil) } }

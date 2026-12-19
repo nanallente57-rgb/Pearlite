@@ -958,5 +958,8 @@
  "有回應，但讀出來的內容不對，換一個模型試試": "It responded, but the result was wrong. Try another model.",
  "測試會傳送一張小表格": "The test sends a small table",
  "金鑰只存在這台 Mac 的鑰匙圈。": "The key is kept only in the keychain on this Mac.",
- "識圖中…第一次使用需要準備，約半分鐘": "Recognizing… The first use takes about half a minute to prepare"
+ "識圖中…第一次使用需要準備，約半分鐘": "Recognizing… The first use takes about half a minute to prepare",
+ "掃描線長度已照照片的比例設好，拖到掃描的位置": "The scan line is set to the length of your data. Drag it to where you scanned.",
+ "這個 Excel 檔有密碼，請先在 Excel 裡取消密碼": "This Excel file has a password. Remove it in Excel first.",
+ "這個 Excel 檔打不開，可能已經損壞；可以在 Excel 裡另存成 .xlsx 再試": "This Excel file can’t be opened. It may be damaged. Try saving it as .xlsx in Excel."
 }

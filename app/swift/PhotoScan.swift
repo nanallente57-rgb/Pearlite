@@ -289,11 +289,17 @@ extension Store {
     /// 照片上已經畫了彩色掃描線（EDS 軟體匯出的照片常有）就直接用它
     func guessScan(announce: Bool) async {
         guard let rel = photoPath else { return }
-        let reply = try? await engine.request(["cmd": "scan_guess", "path": rel])
+        var ask: [String: Any] = ["cmd": "scan_guess", "path": rel]
+        if let d = doc, let plain = try? Engine.plain(d) { ask["doc"] = plain }
+        let reply = try? await engine.request(ask)
         if let a = reply?["scan"] as? [Double], a.count == 4 {
             setOptions(["scan": .array(a.map { .number($0) }), "curve_h": .null, "scan_exact": .bool(true)])
             if stripLocked, let g = scanGeom() { setScan(locked(g)) }
             message = T("找到照片上畫好的掃描線")
+        } else if !announce, let a = reply?["fit"] as? [Double], a.count == 4 {      // 照片有比例、數據有距離：先把長度設對
+            setOptions(["scan": .array(a.map { .number($0) }), "curve_h": .null])
+            if stripLocked, let g = scanGeom() { setScan(locked(g)) }
+            message = T("掃描線長度已照照片的比例設好，拖到掃描的位置")
         } else if announce {
             message = T("照片上沒有找到畫好的彩色掃描線，直接拖兩端來調整")
         }
@@ -502,6 +508,9 @@ struct PhotoScanEditor: View {
             if let b = await store.scanBounds() { bounds = b.bounds; range = b.range; autoRows = b.autoRows }
         }
         .onChange(of: store.scanGeom()) { _, new in if grab == nil { g = new } }
+        #if UITEST
+        .onAppear { UITest.snap = { c, r in aligned(c, .move(.zero), radius: r, size: store.photoSize() ?? .zero, stack: stack) }; UITest.showSnapped = { snapped = $0 } }
+        #endif
     }
 
     private func toolbar(_ stack: Bool) -> some View {

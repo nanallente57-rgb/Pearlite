@@ -145,14 +145,6 @@ def journals():
     keep(out, "journals.png")
 
 
-def linescan():
-    if LANG != "en":                                    # 圖上沒有說明字，三種語言共用
-        return
-    # EDS 線掃放大看：照片那一條、各元素的曲線、分區底色用同一個距離軸
-    im, _ = pic(doc("linescan"), 400)
-    keep(im.resize((1100, round(im.height * 1100 / im.width)), Image.LANCZOS), "line-scan.png")
-
-
 def align():
     """同樣四張圖：各自匯出再貼到一起，和在 Pearlite 裡拼（座標軸對齊、同倍率的照片用一樣的比例尺）"""
     left = doc("photo", crop=[0.02, 0.03, 0.47, 0.60], sb_style="classic", sb_nm=2000)
@@ -234,6 +226,6 @@ def social():
 
 
 for LANG in ("en", "zh-TW", "zh-CN"):
-    for f in (before_after, align, linescan, gallery, journals, social):
+    for f in (before_after, align, gallery, journals, social):
         f()
     print(LANG)

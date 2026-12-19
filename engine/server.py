@@ -41,6 +41,7 @@ from matplotlib.legend import Legend  # noqa: E402
 from matplotlib.transforms import Bbox  # noqa: E402
 
 import specs  # noqa: E402
+import xls  # noqa: E402
 import figkit as fk  # noqa: E402
 from i18n import tr  # noqa: E402
 
@@ -70,6 +71,20 @@ def _tidy_cache():
 
 _tidy_cache()
 _counter = [0]
+
+
+def _read_xls(path, sheet=None):
+    """舊版 Excel（.xls）的一張工作表；沒指定就用第一張有內容的"""
+    try:
+        book = xls.sheets(path)
+    except xls.NotXls:                                   # 副檔名是 .xls、其實是文字表格（有些儀器軟體這樣存）
+        return pd.read_csv(path, header=None, sep=None, engine="python", encoding="latin-1")
+    except ValueError as e:
+        raise Say(tr("這個 Excel 檔有密碼，請先在 Excel 裡取消密碼")) from e
+    except Exception as e:  # noqa: BLE001
+        raise Say(tr("這個 Excel 檔打不開，可能已經損壞；可以在 Excel 裡另存成 .xlsx 再試")) from e
+    rows = next((r for n, r in book if n == sheet), None) or next((r for _, r in book if r), [])
+    return pd.DataFrame(rows)
 
 
 def _strings(df: pd.DataFrame, limit=5000):
@@ -509,13 +524,18 @@ def handle(req):
     if cmd == "import":
         p = Path(req["path"])
         suf = p.suffix.lower()
-        if suf in (".xlsx", ".xls"):
+        if suf == ".xls":
+            df = _read_xls(p, req.get("sheet"))          # 舊版 Excel：自己讀（pandas 要另外裝套件）
+        elif suf == ".xlsx":
             df = pd.read_excel(p, sheet_name=req.get("sheet") or 0, header=None)
-        elif suf in (".csv",):
-            ed = specs.parse_edax_linescan(p)            # EDAX 的線掃：表格＋掃描線在照片上的位置
+        if suf in (".csv", ".xls"):
+            ed = specs.parse_edax_linescan(p, df if suf == ".xls" else None)     # EDAX 的線掃：表格＋掃描線在照片上的位置
             if ed:
                 head, rows, info = ed
                 return {**_rows_reply([head] + rows), "linescan": info}
+        if suf in (".xls", ".xlsx"):
+            pass
+        elif suf == ".csv":
             df = pd.read_csv(p, header=None, sep=None, engine="python")
         else:   # .xy、.txt、.dat：空白或 Tab 分隔
             df = pd.read_csv(p, header=None, sep=r"\s+|\t|,", engine="python", comment="#")
@@ -541,7 +561,8 @@ def handle(req):
     if cmd == "autofill":
         return {"ok": True, **specs.autofill(req["doc"], req.get("table", ""))}
     if cmd == "scan_guess":
-        return {"ok": True, "scan": specs.guess_scan(req.get("path"))}
+        found = specs.guess_scan(req.get("path"))
+        return {"ok": True, "scan": found, "fit": None if found else specs.fit_scan(req.get("doc"), req.get("path"))}
     if cmd == "convert":
         return {"ok": True, "tables": specs.convert(req["doc"], req["to"])}
     if cmd == "parse":
