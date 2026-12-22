@@ -1,0 +1,37 @@
+辨識語言 zh-Hant-TW
+── 只讀整張 ──
+整張全對 0/29，格子 227/666（34.1%）
+── 沒有英文辨識 ──
+整張全對 13/29，格子 618/666（92.8%）
+── App 實際用的 ──
+big_scale.png         ✓ 24/24  2.30s  
+empty.png             ✓ 20/20  1.20s  
+errors_dark.png       ✓ 25/25  1.54s  
+errors_grid.png       ✓ 25/25  1.43s  
+errors.png            ✗ 24/25  1.49s [(2, 0, '1%-Doped', 'IVO-Doped')] 
+excel_1x.png          ✓ 24/24  2.46s  
+excel_dark.png        ✓ 24/24  1.97s  
+excel_empty.png       ✓ 20/20  1.20s  
+excel.png             ✓ 24/24  2.12s  
+grid.png              ✓ 24/24  1.36s  
+helvetica_small.png   ✓ 24/24  1.28s  
+long_numbers.png      ✓ 12/12  1.45s  
+long.png              ✓ 72/72  2.81s  
+mixed.png             ✗ 19/20  1.82s [(1, 0, 'HEA-1', 'HEA-I')] 
+negative_plain.png    ✗ 19/20  1.35s [(0, 2, 'y2', 'Y2')] 
+negative.png          ✗ 19/20  1.35s [(0, 2, 'y2', 'Y2')] 
+no_header.png         ✓ 12/12  1.16s  
+single_digits.png     ✓ 12/12  1.01s  
+three_line.png        ✓ 24/24  1.75s  
+tiny_1x.png           ✗ 21/24  1.48s [(1, 0, '300', '38'), (2, 0, '400', '48'), (4, 0, '600', '68')] 
+two_col_digits.png    ✗ 11/12  0.94s [(0, 1, 'y', 'Y')] 
+two_col_plain.png     ✗ 11/12  0.94s [(0, 1, 'y', 'Y')] 
+wide.png              ✓ 77/77  4.25s  
+xrd.png               ✓ 15/15  1.16s  
+zebra.png             ✓ 15/15  1.53s  
+zh_dark.png           ✗ 15/16  1.39s [(0, 0, '樣品', '羕口口')] 
+zh_hans.png           ✗ 15/16  1.38s [(0, 2, '时间 (h)', '时间 h')] 
+zh_hant.png           ✗ 15/16  1.29s [(0, 0, '樣品', '羕口口')] 
+zh_mixed.png          ✗ 10/12  1.41s [(1, 0, 'Al2O3 陶瓷', 'A|203 陶瓷'), (3, 0, '不鏽鋼 304', '304')] 
+整張全對 18/29，格子 652/666（97.9%）
+
