@@ -1,7 +1,7 @@
 ﻿# 測試打包好的 Windows 版：windows\tests\run.ps1 <解壓縮後的 Pearlite 資料夾> <結果資料夾> [要測的部分]
 # 部分：engine、backend、templates-<語言>（每種範本的每個開關）、ui-<語言>（其他操作），語言＝zh-Hant、zh-Hans、en；
 #       ocr-<Windows 的語言>（內建識圖考試，那個語言要裝好「光學字元辨識」）；不寫就全部測。各部分互不相干，可以分開同時跑
-param([string]$App, [string]$Out, [string[]]$Parts = @('engine', 'backend', 'ui-zh-Hant', 'ui-zh-Hans', 'ui-en', 'templates-zh-Hant', 'templates-zh-Hans', 'templates-en', 'ocr-en-US'), [int]$Seed = 45)
+param([string]$App, [string]$Out, [string[]]$Parts = @('engine', 'backend', 'ui-zh-Hant', 'ui-zh-Hans', 'ui-en', 'templates-zh-Hant', 'templates-zh-Hans', 'templates-en', 'ocr-en-US'), [int]$Seed = 58)
 $ErrorActionPreference = 'Stop'
 $env:PYTHONUTF8 = '1'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8

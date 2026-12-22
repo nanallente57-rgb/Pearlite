@@ -195,6 +195,7 @@ function ImportPanel({ raw, s, titles, group, done }) {
   };
   return h('div', { class: 'import' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, T('匯入')), h('span', { class: 'dim' }, T('{0} 列 × {1} 欄', raw.rows.length, src))),
     h('div', { class: 'peek' }, h('table', null, raw.rows.slice(0, 6).map((r, i) => h('tr', { class: i === 0 && o.head ? 'dim' : '' }, r.map(v => h('td', null, v)))))),
+    raw.note && h('div', { class: 'warnrow' }, h('span', { class: 'grow' }, raw.note)),
     h(Check, { v: o.head, on: v => up({ head: v }) }, T('第一列是欄名')),
     can && h('div', { class: 'row wrap', title: T('每欄一組：第一欄是 x，後面每一欄是一組數據（例如 Sample A、Sample B），各自成為一個標籤頁') }, h('span', { class: 'grow' }, T('排列')), h(Seg, { v: o.wide, items: [[false, T('一列一筆')], [true, T('每欄一組')]], on: v => up({ wide: v }) })),
     o.wide ? h('div', { class: 'map' }, h('div', { class: 'row' }, h('span', { class: 'grow' }, h(Rich, { s: titles[xi] })), h(Sel, { v: o.x, items: all.map(i => [i, name(i)]), on: v => up({ x: +v }) })), h('div', { class: 'dim' }, T('每一欄是一組：')),

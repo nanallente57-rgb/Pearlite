@@ -219,7 +219,7 @@ class MainWindow : Form {
                 return new { text, image };
             });
             case "snip": return await Snip();
-            case "ocr": return await Pictures.Read(S("path"));
+            case "ocr": return await Pictures.Read(S("path"), S("lang") == "en");
             case "pdfToPng": return await Pictures.Pdf(S("path"));
             default: throw new Fail("unknown op " + op);
         }

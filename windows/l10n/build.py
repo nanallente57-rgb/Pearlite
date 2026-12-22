@@ -36,7 +36,7 @@ for f in sorted((HERE.parent / "backend").glob("*.py")):
     tree = ast.parse(f.read_text(encoding="utf-8"))
     skip = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Expr)}          # 說明文字
     for n in ast.walk(tree):
-        if isinstance(n, ast.Constant) and isinstance(n.value, str) and CJK.search(n.value) and id(n) not in skip and n.value not in NOT_WORDS:
+        if isinstance(n, ast.Constant) and isinstance(n.value, str) and CJK.search(n.value) and id(n) not in skip and n.value not in NOT_WORDS and not re.search(r"\(\?[:<=!]|^\[.+\]$|^丿$", n.value):      # 比對用的規則不是給人看的
             keys.setdefault(n.value, f.stem)
 ui = set(keys)
 allmac, _ = mac.collect()

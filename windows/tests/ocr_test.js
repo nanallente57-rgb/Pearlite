@@ -5,8 +5,8 @@
   for (const path of window.uiTestData) {
     const t = Date.now(), file = path.split(/[\\/]/).pop();
     try {
-      const r = await readWords(path);
-      T.data.push({ file, ...r, t: (Date.now() - t) / 1000 });
+      const r = await readWords(path), alone = /^en/i.test(r.language) ? null : (await readWords(path, false)).words;      // alone：電腦上沒有英文辨識時
+      T.data.push({ file, ...r, alone, t: (Date.now() - t) / 1000 });
       T.results.push([file, true, r.first.length + ' → ' + r.words.length, Date.now() - t]);
     } catch (e) { T.results.push([file, false, e.message, Date.now() - t]); }
   }

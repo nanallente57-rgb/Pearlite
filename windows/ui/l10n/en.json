@@ -841,6 +841,7 @@
 "這個專案還沒有圖": "This project has no figures yet",
 "這個資料夾裡沒有照片或數據": "No photos or data in this folder",
 "這台儀器 1× 的視野寬是 {0} mm，取個名字存起來就能重複使用": "This instrument’s field width at 1× is {0} mm. Name it to reuse it.",
+"這台電腦沒有英文的文字辨識，小數點和負號容易讀錯。到 Windows 設定的「時間與語言」，在語言裡加入 English，會準確很多。": "This PC has no English text recognition, so decimal points and minus signs may be misread. In Windows Settings › Time & language, add English to your languages for much better results.",
 "這張圖已經在「{0}」裡": "This figure is already in “{0}”",
 "這張圖畫不出來": "Can’t draw this figure",
 "這張圖還是範例數據": "This figure still uses sample data",

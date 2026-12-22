@@ -423,28 +423,31 @@ export async function readTable(q) {
 export const canUseTable = () => !!S.doc && !S.project && !S.page && spec() && !spec().figures;
 /** 選單、快捷鍵、拖進來的檔案：交給設定面板裡的第一張表格 */
 export function sendTable(action, path) { if (canUseTable()) { S.showPanel = true; S.tableCommand = { action, path, id: Math.random() }; emit(); } }
-/// 內建識圖：整張先讀一次，再把每一格挑出來逐格讀（單獨的短字 Windows 常漏掉），還是沒讀到的重複幾遍再試
-export async function readWords(path) {
-  const a = await host('ocr', { path }), first = a.words;
+/// 內建識圖：整張先讀一次，再把每一格挑出來逐格讀（單獨的短字 Windows 常漏掉），還是沒讀到的重複幾遍再試。
+/// Windows 的語言不是英文時，每次都再用英文辨識讀一遍：數字、單位用英文的，中文用原本的
+export async function readWords(path, useEnglish = true) {
+  const a = await host('ocr', { path }), first = a.words, two = useEnglish && a.english && !/^en/i.test(a.language), en = async p => (two ? (await host('ocr', { path: p, lang: 'en' })).words : []);
+  const english = await en(path), info = { first, language: a.language, weak: !a.english };
   let words = [];
   for (const again of [false, true]) {
     const m = await api('ocr_cells', { path, words, first, again });
-    if (!m.sheet) { if (again) break; return { words: first, first, language: a.language }; }
-    words = (await api('ocr_fill', { again, words, cells: m.cells, found: (await host('ocr', { path: m.sheet })).words })).words;
+    if (!m.sheet) { if (again) break; return { words: first, ...info }; }
+    words = (await api('ocr_fill', { again, words, cells: m.cells, found: (await host('ocr', { path: m.sheet })).words, english: await en(m.sheet) })).words;
   }
-  return { words: (await api('ocr_merge', { words, first })).words, first, language: a.language };
+  return { words: (await api('ocr_merge', { words, first, english })).words, ...info };
 }
 export async function recognize(path) {
   S.ocrBusy = true; S.ocrSlow = false; emit();
   try {
-    let r;
+    let r, note;
     if (setting('ocrSource', 'builtin') === 'api') r = await api('ocr_model', { path });
     else {
       if (!hosted && !(window.devHost && window.devHost.ocr)) throw new Fail(T('內建識圖只能在 Windows 上使用'));
-      const { words } = await readWords(path);
+      const { words, weak } = await readWords(path);
+      if (weak) note = T('這台電腦沒有英文的文字辨識，小數點和負號容易讀錯。到 Windows 設定的「時間與語言」，在語言裡加入 English，會準確很多。');
       r = await api('ocr_words', { words });
     }
-    return { columns: r.columns, rows: r.rows };
+    return { columns: r.columns, rows: r.rows, note };
   } catch (e) { say(e.message || T('辨識失敗')); return null; } finally { S.ocrBusy = false; emit(); }
 }
 

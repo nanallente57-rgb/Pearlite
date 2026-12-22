@@ -249,9 +249,37 @@ def cells(path, words, first, sheet, again=False):
     return _sheet(ink, found, T, sheet, **(MANY if again else ONE))
 
 
-def fill(words, cells, found, last=False):
-    """把第二次讀到的放回原來的位置：同一塊讀了幾遍，取最多次的。last：還是讀不到的，兩邊都是數字的小塊就是 ±"""
+def fill(words, cells, found, last=False, english=()):
+    """把逐格讀到的放回原來的位置。english：同一張再用英文辨識讀的（數字、單位以它為準，中文以原本的為準）。
+    last：還是讀不到的，兩邊都是數字的小塊就是 ±"""
     out, left = list(words), []
+    a, b = _per_cell(cells, found), _per_cell(cells, english)
+    for c, t, e in zip(cells, a, b):
+        t = _pick(t, e)
+        out.append([t, *c["at"]]) if t else left.append(c["at"])
+    for x, y, w, h in left if last else []:
+        side = [t for t in out if abs(t[2] + t[4] / 2 - y - h / 2) < 0.6 * h and re.search(r"\d", t[0])]
+        if w < 1.6 * h and any(0 < x - t[1] - t[3] < 1.6 * max(h, t[4]) for t in side) and any(0 < t[1] - x - w < 1.6 * max(h, t[4]) for t in side):
+            out.append(["±", x, y, w, h])
+    return out
+
+
+_HAN = re.compile(r"[\u3400-\u9fff]")
+_SHAPES = re.compile(r"[一土士丿口囗丨丶卜工]")       # 數字和符號常被當成的中文字
+
+
+def _pick(t, e):
+    if not t or not e:
+        return t or e
+    if not _HAN.search(_SHAPES.sub("", t)):
+        return e
+    unit = re.search(r"\([^()]*\)$", e)              # 「溫度 (K)」：名稱用中文讀的，括號裡的單位用英文讀的
+    return t[:t.index("(")] + unit.group() if unit and "(" in t else t
+
+
+def _per_cell(cells, found):
+    """每一格讀到什麼：同一格重複了幾遍，取最多次的"""
+    out = []
     for c in cells:
         n0, got = c["n"], [[] for _ in range(c["n"])]
         for t, x, y, w, h in found:
@@ -266,15 +294,8 @@ def fill(words, cells, found, last=False):
             else:
                 got[a].append((x, x + w, t))
         said = [_join(sorted(g)) for g in got if g]
-        if said:
-            t, (_, _, w, h) = _tidy(max(said, key=lambda s: (said.count(s), -len(s)))), c["at"]
-            out.append(["1" if w < 0.5 * h and re.fullmatch(r"[lIi1|\s]{2,}|[l|]", t) else t, *c["at"]])      # 一個字寬的格子讀成「lill」，其實是 1
-        else:
-            left.append(c["at"])
-    for x, y, w, h in left if last else []:
-        side = [t for t in out if abs(t[2] + t[4] / 2 - y - h / 2) < 0.6 * h and re.search(r"\d", t[0])]
-        if w < 1.6 * h and any(0 < x - t[1] - t[3] < 1.6 * max(h, t[4]) for t in side) and any(0 < t[1] - x - w < 1.6 * max(h, t[4]) for t in side):
-            out.append(["±", x, y, w, h])
+        t, (_, _, w, h) = _tidy(max(said, key=lambda s: (said.count(s), -len(s)))) if said else "", c["at"]
+        out.append("1" if w < 0.5 * h and re.fullmatch(r"[lIi1|\s]{2,}|[l|]", t) else t)      # 一個字寬的格子讀成「lill」，其實是 1
     return out
 
 
@@ -289,6 +310,10 @@ def _join(parts):
 
 def _tidy(t):
     """Windows 固定會認錯的寫法；數字只在改完確定是數字時才改"""
+    t = re.sub(r"(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])", "", "x" if t == ")(" else t.replace("丿", "J").replace("\\N", "W"))      # 中文辨識的習慣
+    t = re.sub(r"(?<=\d)一(?=\d)", "–", re.sub(r"(?:^|(?<=e))\s?一\s?(?=[\d.])", "-", t))
+    t = re.sub(r"(?<=[A-Za-z])0(?=[a-z]{2})", "o", re.sub(r"(?<=[a-z])I(?=[a-z])", "l", re.sub(r"^AII(?=[a-z])", "All", t)))
+    t = re.sub(r"^l(?=n[a-z])", "I", t)
     t = re.sub(r"\(\s*[oO0º'’°]\s*[cC]\s*\)", "(°C)", re.sub(r"\(\s*[oO0º]\s*\)", "(°)", t))
     t = re.sub(r"\(\s*(?:96|0/0|9/0|%)\s*\)", "(%)", re.sub(r"\(M.a\)", "(MPa)", re.sub(r"\((?:nn|rn|III|IIl|IIL)A\)", "(mA)", t)))
     if not re.search(r"radius|bond|lattice|mass|weight|半徑|半径|鍵|键|質量|质量", t, re.I):      # 沒有希臘字母的語言讀不出 μ
@@ -310,13 +335,13 @@ def _tidy(t):
     return t
 
 
-def merge(words, first):
+def merge(words, first, english=()):
     """逐格讀到的為準；格子以外的字用整張讀到的補上。
     兩次都是數字、但長短不同＝有一次漏了小數點或一個字，用長的"""
     num = re.compile(r"[-+−]?\d+(\.\d+)?([eE][-+]?\d+)?")
-    fixed = []
+    fixed, whole = [], english or first
     for t, x, y, a, b in words:
-        f = _tidy("".join(w[0] for w in sorted(first, key=lambda w: w[1]) if x - 3 < w[1] + w[3] / 2 < x + a + 3 and y - 3 < w[2] + w[4] / 2 < y + b + 3))
+        f = _tidy("".join(w[0] for w in sorted(whole, key=lambda w: w[1]) if x - 3 < w[1] + w[3] / 2 < x + a + 3 and y - 3 < w[2] + w[4] / 2 < y + b + 3))
         n = re.sub(r"\D", "", t) == re.sub(r"\D", "", f)      # 數字一樣、只有符號不同：用讀成正常數字的那一次
         fixed.append([f if num.fullmatch(f) and (len(f) > len(t) if num.fullmatch(t) else n) else t, x, y, a, b])
     words = fixed
