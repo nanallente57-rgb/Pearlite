@@ -444,7 +444,7 @@ export async function recognize(path) {
     else {
       if (!hosted && !(window.devHost && window.devHost.ocr)) throw new Fail(T('內建識圖只能在 Windows 上使用'));
       const { words, weak } = await readWords(path);
-      if (weak) note = T('這台電腦沒有英文的文字辨識，小數點和負號容易讀錯。到 Windows 設定的「時間與語言」，在語言裡加入 English，會準確很多。');
+      if (weak) note = T('這台電腦沒有英文的文字辨識，數字很容易讀錯，尤其會漏掉小數點。匯入前請逐一核對。到 Windows 設定的「時間與語言」，在語言裡加入 English，會準確很多。');
       r = await api('ocr_words', { words });
     }
     return { columns: r.columns, rows: r.rows, note };

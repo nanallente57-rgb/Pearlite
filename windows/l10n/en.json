@@ -35,5 +35,5 @@
  "已經有同名的檔案，要取代嗎？": "A file with this name already exists. Replace it?",
  "{0} 欄：{1}": "Column {0}: {1}",
  "使用 Windows 的文字辨識，全部在這台電腦上處理。能辨識哪些語言，取決於 Windows 安裝了哪些語言。": "Uses Windows text recognition. Everything stays on this PC. It reads the languages installed in Windows.",
- "這台電腦沒有英文的文字辨識，小數點和負號容易讀錯。到 Windows 設定的「時間與語言」，在語言裡加入 English，會準確很多。": "This PC has no English text recognition, so decimal points and minus signs may be misread. In Windows Settings › Time & language, add English to your languages for much better results."
+ "這台電腦沒有英文的文字辨識，數字很容易讀錯，尤其會漏掉小數點。匯入前請逐一核對。到 Windows 設定的「時間與語言」，在語言裡加入 English，會準確很多。": "This PC has no English text recognition, so numbers are often misread, and decimal points can go missing. Check every number before importing. In Windows Settings › Time & language, add English to your languages for much better results."
 }

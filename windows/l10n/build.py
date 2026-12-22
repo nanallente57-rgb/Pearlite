@@ -17,7 +17,7 @@ import build as mac  # noqa: E402
 
 CJK = mac.CJK
 # 後端裡當資料用、不給人看的字
-NOT_WORDS = {"±(（", "radius|bond|lattice|mass|weight|半徑|半径|鍵|键|質量|质量", "、", "已輸出 ", "（", "／＼：＊？＂＜＞｜", r"(Figure|Fig\.|圖|图) S?[\d.\-]+\.(pdf|png|tiff|svg)", r"(?<=\d)\s*[±土士]\s*(?=\d)"}
+NOT_WORDS = {"(（", ")）", "±(（", "radius|bond|lattice|mass|weight|半徑|半径|鍵|键|質量|质量", "、", "已輸出 ", "（", "／＼：＊？＂＜＞｜", r"(Figure|Fig\.|圖|图) S?[\d.\-]+\.(pdf|png|tiff|svg)", r"(?<=\d)\s*[±土士]\s*(?=\d)"}
 keys, bare = {}, []
 STR = r"'((?:\\.|[^'\\\n])*)'"
 for f in sorted((HERE.parent / "ui").glob("*.js")):
