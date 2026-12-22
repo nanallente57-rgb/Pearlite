@@ -266,7 +266,7 @@ def fill(words, cells, found, last=False, english=()):
 
 
 _HAN = re.compile(r"[\u3400-\u9fff]")
-_SHAPES = re.compile(r"[一土士丿口囗丨丶卜工]")       # 數字和符號常被當成的中文字
+_SHAPES = re.compile(r"[一十土士丿口囗丨丶卜工]")       # 數字和符號常被當成的中文字
 
 
 def _pick(t, e):
@@ -312,6 +312,7 @@ def _join(parts):
 def _tidy(t):
     """Windows 固定會認錯的寫法；數字只在改完確定是數字時才改"""
     t = re.sub(r"(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])", "", "x" if t == ")(" else t.replace("丿", "J").replace("\\N", "W"))      # 中文辨識的習慣
+    t = re.sub(r"^[十土士](?=\s?\d|$)|(?<=\d)\s*[十土士](?=\s?\d|$)", " ±", t).strip()
     t = re.sub(r"(?<=\d)一(?=\d)", "–", re.sub(r"(?:^|(?<=e))\s?一\s?(?=[\d.])", "-", t))
     t = re.sub(r"(?<=[A-Za-z])0(?=[a-z]{2})", "o", re.sub(r"(?<=[a-z])I(?=[a-z])", "l", re.sub(r"^AII(?=[a-z])", "All", t)))
     t = re.sub(r"^l(?=n[a-z])", "I", t)
@@ -357,7 +358,7 @@ def tidy(rows):
     """常見的認錯：小數點旁邊多了空格、± 認成 + 或「土」、數字欄裡的 O 和 l"""
     def fix(t):
         t = re.sub(r"(?<=\d)\s*([.])\s*(?=\d)", r"\1", t)
-        return re.sub(r"(?<=\d)\s*[±土士]\s*(?=\d)", " ± ", t)
+        return re.sub(r"(?<=\d)\s*[±十土士]\s*(?=\d)", " ± ", t)
     rows = [[fix(c) for c in r] for r in rows]
     # 有些字體的小數點會讀成「-」：看到一定不是範圍的寫法（9-55e-8、-4-54、19-38 ± 7-14），整張表都照這樣改
     sure = re.compile(r"-\d+-\d+|-?\d-\d+e[-+]?\d+|\d+-\d+ ± \d+[-.]\d+")
