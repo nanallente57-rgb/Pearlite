@@ -40,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [engine, backend, templates-zh-Hant, templates-zh-Hans, templates-en, ui-zh-Hant, ui-zh-Hans, ui-en]
+        part: [engine, backend, templates-zh-Hant, templates-zh-Hans, templates-en, ui-zh-Hant, ui-zh-Hans, ui-en, ocr-en-US, ocr-zh-TW]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v6
@@ -68,6 +68,10 @@ jobs:
             if ((Get-AuthenticodeSignature wv2.exe).Status -ne 'Valid') { throw 'signature' }
             Start-Process .\wv2.exe '/silent /install' -Wait
           }
+      - name: Chinese text recognition
+        if: matrix.part == 'ocr-zh-TW'
+        shell: pwsh
+        run: Add-WindowsCapability -Online -Name 'Language.OCR~~~zh-TW~0.0.1.0' | Format-List
       - name: Test
         shell: pwsh
         run: ./windows/tests/run.ps1 'C:\下載 測試\Pearlite' results '${{ matrix.part }}'

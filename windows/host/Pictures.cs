@@ -23,8 +23,9 @@ static class Pictures {
         return Path.Combine(d, $"{name}-{Guid.NewGuid():N}.png");
     }
 
+    /// 使用者 Windows 設定的語言；PEARLITE_OCR_LANG 只在測試時用來指定
     static OcrEngine Engine() =>
-        OcrEngine.TryCreateFromUserProfileLanguages() ?? OcrEngine.AvailableRecognizerLanguages.Select(OcrEngine.TryCreateFromLanguage).FirstOrDefault(e => e != null);
+        (Environment.GetEnvironmentVariable("PEARLITE_OCR_LANG") is string t && t != "" ? OcrEngine.TryCreateFromLanguage(new Windows.Globalization.Language(t)) : null) ?? OcrEngine.TryCreateFromUserProfileLanguages() ?? OcrEngine.AvailableRecognizerLanguages.Select(OcrEngine.TryCreateFromLanguage).FirstOrDefault(e => e != null);
 
     /// 讀圖上的字：每個字和它的位置（原圖的像素）
     public static async Task<object> Read(string path) {

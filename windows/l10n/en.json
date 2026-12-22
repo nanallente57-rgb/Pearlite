@@ -33,5 +33,6 @@
  "框選螢幕上的表格（例如 Excel），自動識別數據　Ctrl+Shift+O": "Select a table on the screen (e.g. in Excel) to read its data  Ctrl+Shift+O",
  "無法移到資源回收筒": "Couldn’t move it to the Recycle Bin",
  "金鑰存不起來": "Couldn’t save the key",
- "已經有同名的檔案，要取代嗎？": "A file with this name already exists. Replace it?"
+ "已經有同名的檔案，要取代嗎？": "A file with this name already exists. Replace it?",
+ "{0} 欄：{1}": "Column {0}: {1}"
 }

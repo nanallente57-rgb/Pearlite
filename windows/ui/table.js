@@ -175,7 +175,7 @@ function ImportPanel({ raw, s, titles, group, done }) {
     o.wide = o.on.length >= 2 && !(!head && ei !== null && nums.length === 2);
     return o;
   };
-  const [o, setO] = useState(guess), up = kv => setO({ ...o, ...kv }), body = o.head ? raw.rows.slice(1) : raw.rows, hd = i => (o.head && raw.rows[0] && raw.rows[0][i]) || '', letter = i => (i < 26 ? String.fromCharCode(65 + i) : String(i + 1)), name = i => (hd(i) ? T('{0} 欄：{1}', letter(i), hd(i)) : T('{0} 欄', letter(i))), all = [...Array(src).keys()];
+  const [o, setO] = useState(guess), up = kv => setO({ ...o, ...kv }), body = o.head ? raw.rows.slice(1) : raw.rows, hd = i => (o.head && raw.rows[0] && raw.rows[0][i]) || '', letter = i => (i < 26 ? String.fromCharCode(65 + i) : String(i + 1)), name = i => T('{0} 欄：{1}', letter(i), hd(i)).replace(/[：:]\s*$/, ''), all = [...Array(src).keys()];
   const commit = () => {
     const keys = s.columns.map(c => c.key || '');
     if (o.wide) {                                     // 每欄一組 → 一列一筆：每一欄的每個數值變成一列（組名＝欄名）
@@ -196,7 +196,7 @@ function ImportPanel({ raw, s, titles, group, done }) {
   return h('div', { class: 'import' }, h('div', { class: 'row' }, h('b', { class: 'grow' }, T('匯入')), h('span', { class: 'dim' }, T('{0} 列 × {1} 欄', raw.rows.length, src))),
     h('div', { class: 'peek' }, h('table', null, raw.rows.slice(0, 6).map((r, i) => h('tr', { class: i === 0 && o.head ? 'dim' : '' }, r.map(v => h('td', null, v)))))),
     h(Check, { v: o.head, on: v => up({ head: v }) }, T('第一列是欄名')),
-    can && h('div', { class: 'row', title: T('每欄一組：第一欄是 x，後面每一欄是一組數據（例如 Sample A、Sample B），各自成為一個標籤頁') }, h('span', { class: 'grow' }, T('排列')), h(Seg, { v: o.wide, items: [[false, T('一列一筆')], [true, T('每欄一組')]], on: v => up({ wide: v }) })),
+    can && h('div', { class: 'row wrap', title: T('每欄一組：第一欄是 x，後面每一欄是一組數據（例如 Sample A、Sample B），各自成為一個標籤頁') }, h('span', { class: 'grow' }, T('排列')), h(Seg, { v: o.wide, items: [[false, T('一列一筆')], [true, T('每欄一組')]], on: v => up({ wide: v }) })),
     o.wide ? h('div', { class: 'map' }, h('div', { class: 'row' }, h('span', { class: 'grow' }, h(Rich, { s: titles[xi] })), h(Sel, { v: o.x, items: all.map(i => [i, name(i)]), on: v => up({ x: +v }) })), h('div', { class: 'dim' }, T('每一欄是一組：')),
       all.filter(i => i !== o.x).map(i => h('div', { class: 'row', key: i }, h('span', { class: 'grow' }, h(Check, { v: o.on.includes(i), on: v => up({ on: v ? [...o.on, i] : o.on.filter(x => x !== i) }) }, name(i))), ei !== null && o.on.includes(i) && [h('span', { class: 'dim' }, T('誤差')), h(Sel, { v: o.err[i] ?? -1, items: [[-1, T('無')], ...all.filter(j => j !== i && j !== o.x).map(j => [j, name(j)])], on: v => { const e = { ...o.err }; if (+v < 0) delete e[i]; else e[i] = +v; up({ err: e }); } })])))
       : h('div', { class: 'map' }, titles.map((t, c) => h('div', { class: 'row', key: c }, h('span', { class: 'grow' }, h(Rich, { s: t })), h(Sel, { v: o.map[c], items: [[-1, c === gc ? T('目前這組（{0}）', group || T('新的一組')) : '—'], ...all.map(i => [i, name(i)])], on: v => up({ map: o.map.map((x, i) => (i === c ? +v : x)) }) })))),

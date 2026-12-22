@@ -430,7 +430,10 @@ export async function recognize(path) {
     if (setting('ocrSource', 'builtin') === 'api') r = await api('ocr_model', { path });
     else {
       if (!hosted && !(window.devHost && window.devHost.ocr)) throw new Fail(T('內建識圖只能在 Windows 上使用'));
-      r = await api('ocr_words', { words: (await host('ocr', { path })).words });
+      let { words } = await host('ocr', { path });
+      const m = await api('ocr_missed', { path, words });                            // Windows 常漏掉單獨的短字（1、A2）：挑出來重複排成一行，再讀一次
+      if (m.sheet) words = (await api('ocr_fill', { words, cells: m.cells, found: (await host('ocr', { path: m.sheet })).words })).words;
+      r = await api('ocr_words', { words });
     }
     return { columns: r.columns, rows: r.rows };
   } catch (e) { say(e.message || T('辨識失敗')); return null; } finally { S.ocrBusy = false; emit(); }

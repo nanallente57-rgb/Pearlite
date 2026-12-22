@@ -1,6 +1,7 @@
 ﻿# 測試打包好的 Windows 版：windows\tests\run.ps1 <解壓縮後的 Pearlite 資料夾> <結果資料夾> [要測的部分]
-# 部分：engine、backend、templates-<語言>（每種範本的每個開關）、ui-<語言>（其他操作），語言＝zh-Hant、zh-Hans、en；不寫就全部測。各部分互不相干，可以分開同時跑
-param([string]$App, [string]$Out, [string[]]$Parts = @('engine', 'backend', 'ui-zh-Hant', 'ui-zh-Hans', 'ui-en', 'templates-zh-Hant', 'templates-zh-Hans', 'templates-en'))
+# 部分：engine、backend、templates-<語言>（每種範本的每個開關）、ui-<語言>（其他操作），語言＝zh-Hant、zh-Hans、en；
+#       ocr-<Windows 的語言>（內建識圖考試，那個語言要裝好「光學字元辨識」）；不寫就全部測。各部分互不相干，可以分開同時跑
+param([string]$App, [string]$Out, [string[]]$Parts = @('engine', 'backend', 'ui-zh-Hant', 'ui-zh-Hans', 'ui-en', 'templates-zh-Hant', 'templates-zh-Hans', 'templates-en', 'ocr-en-US'))
 $ErrorActionPreference = 'Stop'
 $env:PYTHONUTF8 = '1'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -55,6 +56,20 @@ foreach ($part in $Parts | Where-Object { $_ -match '^(ui|templates)-' }) {
     foreach ($f in 'ui-results.json', 'host-error.txt') { if (Test-Path (Join-Path $o $f)) { Write-Host "--- $part $f"; Get-Content (Join-Path $o $f) -Encoding utf8 } }
     foreach ($d in 'Library', 'Projects', 'images') { Copy-Item (Join-Path $env:PEARLITE_DATA $d) (Join-Path $o "saved\$d") -Recurse -ErrorAction SilentlyContinue }      # 存下來的圖：拿回 Mac 上確認兩邊通用
     Copy-Item (Join-Path $env:PEARLITE_CACHE 'log.txt'), (Join-Path $env:PEARLITE_CACHE 'host.txt') $o -ErrorAction SilentlyContinue
+}
+# 4. 內建識圖：29 張考題，整理成表格後和標準答案逐格比
+foreach ($part in $Parts | Where-Object { $_ -like 'ocr-*' }) {
+    $o = Join-Path $Out $part; $q = Join-Path $Work 'cases'
+    New-Item $o -ItemType Directory -Force | Out-Null
+    & $Py -X utf8 (Join-Path $Root 'tests\ocr\make_cases.py') $q
+    $env:PEARLITE_TEST_DATA = Join-Path $Work 'files.json'; $env:PEARLITE_OCR_LANG = $part.Substring(4)
+    [IO.File]::WriteAllText($env:PEARLITE_TEST_DATA, (ConvertTo-Json @((Get-ChildItem $q -Filter *.png).FullName)))
+    $p = Start-Process (Join-Path $App 'Pearlite.exe') @('--test', ('"' + (Join-Path $PSScriptRoot 'ocr_test.js') + '"'), ('"' + $o + '"')) -PassThru
+    $null = $p.Handle
+    if (-not $p.WaitForExit(300000)) { $p.Kill(); $Failed += "$part (timeout)" } elseif ($p.ExitCode) { $Failed += "$part ($($p.ExitCode))" }
+    & $Py -X utf8 (Join-Path $PSScriptRoot 'ocr_score.py') $App $q (Join-Path $o 'data.json') 2>&1 | Tee-Object (Join-Path $o 'score.txt')
+    if ($LASTEXITCODE) { $Failed += "$part score" }
+    Copy-Item (Join-Path $env:PEARLITE_CACHE 'host.txt') $o -ErrorAction SilentlyContinue
 }
 Start-Sleep 3
 if (Get-Process python -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $Py }) { $Failed += 'python left running' }

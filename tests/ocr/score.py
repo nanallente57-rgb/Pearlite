@@ -15,9 +15,9 @@ def n(s):
     return s.replace("−", "-").replace("–", "-").replace("μ", "u").replace("µ", "u").replace("()", "")
 
 
-cases = {c["file"]: c["rows"] for c in json.load(open(d + "/cases.json"))}
+cases = {c["file"]: c["rows"] for c in json.load(open(d + "/cases.json", encoding="utf-8"))}
 tot = ok = full = 0
-for r in json.load(open(res)):
+for r in json.load(open(res, encoding="utf-8")):
     want, got = server.clean_rows(cases[r["file"]]), server.clean_rows(r["rows"], ocr=True)
     same = len(want) == len(got) and all(len(a) == len(b) for a, b in zip(want, got))
     bad = [(i, j, w, got[i][j] if i < len(got) and j < len(got[i]) else None) for i, row in enumerate(want) for j, w in enumerate(row)

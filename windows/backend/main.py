@@ -139,7 +139,8 @@ FILES = {
     "settings": set_settings,
 }
 SLOW = {"ocr_model": ocr_model, "ocr_test": ocr_test, "ocr_models": lambda q: ocr.models(q["service"]), "run_script": run_script,
-        "ocr_words": ocr_words, "specs": specs, "ocr_key": lambda q: ocr.set_key(q["service"], q["key"]),
+        "ocr_words": ocr_words, "ocr_missed": lambda q: ocr.missed(q["path"], q["words"], base.UPLOADS / f"cells-{uuid.uuid4().hex[:8]}.png"),
+        "ocr_fill": lambda q: {"words": ocr.fill(q["words"], q["cells"], q["found"])}, "specs": specs, "ocr_key": lambda q: ocr.set_key(q["service"], q["key"]),
         "ocr_has_key": lambda q: {"has": bool(ocr.key(q["service"]))}}
 
 

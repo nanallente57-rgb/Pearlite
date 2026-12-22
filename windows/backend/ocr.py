@@ -66,6 +66,104 @@ def table_from_words(words):
     return tidy(out)
 
 
+# ── 內建：補讀漏掉的格子 ───────────────────────────────────────────────
+COPIES = 4
+
+
+def _ink(path):
+    """每個像素和附近底色差多少（0～1；深色底也一樣）"""
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(Image.open(path).convert("L"), dtype=np.float32)
+    n = 24
+    H, W = a.shape
+    pad = np.pad(a, ((0, -H % n), (0, -W % n)), mode="edge")
+    r, c = pad.shape[0] // n, pad.shape[1] // n
+    m = np.median(pad.reshape(r, n, c, n).swapaxes(1, 2).reshape(r, c, -1), axis=2)
+    d = np.abs(a - np.kron(m, np.ones((n, n), np.float32))[:H, :W])
+    return d / max(60.0, float(np.percentile(d, 99.8)))
+
+
+def _runs(on, gap):
+    """一排開關裡連續的段落；中間斷開不到 gap 的算同一段"""
+    out = []
+    for i in on.nonzero()[0].tolist():
+        if out and i - out[-1][1] <= gap:
+            out[-1][1] = i + 1
+        else:
+            out.append([i, i + 1])
+    return out
+
+
+def missed(path, words, sheet):
+    """圖上有字、但沒有讀到的地方：每一塊重複排成一行，存成 sheet 再讀一次（單獨的短字 Windows 常當成雜點）"""
+    import numpy as np
+    from PIL import Image
+    hs = sorted(w[4] for w in words if w[4] > 0)
+    if not hs:
+        return {}
+    ink = _ink(path)
+    on = ink > 0.35
+    T = max(6.0, hs[len(hs) // 2])                    # 字高
+    for m, L in ((on, 4 * T), (on.T, 2.5 * T)):       # 表格線：很長的橫線、直線
+        for k in (m.sum(1) > L).nonzero()[0]:
+            for a, b in _runs(m[k], 1):
+                if b - a > L:
+                    m[k, a:b] = False
+    p = 0.25 * T
+    for _, x, y, w, h in words:                       # 已經讀到的
+        on[max(0, int(y - p)):int(y + h + p), max(0, int(x - p)):int(x + w + p)] = False
+    cells = []
+    for y0, y1 in _runs(on.any(1), 1):
+        if y1 - y0 < 0.4 * T:
+            continue
+        for x0, x1 in _runs(on[y0:y1].any(0), int(0.7 * T)):
+            ys = on[y0:y1, x0:x1].any(1).nonzero()[0]
+            a, b = y0 + int(ys[0]), y0 + int(ys[-1]) + 1
+            if 0.45 * T <= b - a <= 2.2 * T and 0.08 * T <= x1 - x0 <= 14 * T:
+                cells.append([x0, a, x1 - x0, b - a])
+    cells = cells[:160]
+    if not cells:
+        return {}
+    line, k = 84, 34 / T                              # 排成統一大小；每一塊一行，太多就分成幾大欄
+    rows, block = 28, (int(max(c[2] for c in cells) * k) + 40) * COPIES + 160
+    page = np.zeros((min(rows, len(cells)) * line + 40, block * (-(-len(cells) // rows))), np.float32)
+    out, q = [], max(1, int(0.12 * T))
+    for i, (x, y, w, h) in enumerate(cells):
+        part = ink[max(0, y - q):y + h + q, max(0, x - q):x + w + q]
+        im = Image.fromarray((np.clip(part, 0, 1) * 255).astype(np.uint8))
+        t = np.asarray(im.resize((max(1, round(part.shape[1] * k)), max(1, round(part.shape[0] * k))), Image.LANCZOS), np.float32) / 255
+        ox, oy, step = (i // rows) * block + 40, (i % rows) * line + 20, t.shape[1] + 22
+        t = t[:page.shape[0] - oy]
+        for c in range(COPIES):
+            page[oy:oy + t.shape[0], ox + c * step:ox + c * step + t.shape[1]] = t
+        out.append({"at": [x, y, w, h], "x": ox, "y": oy, "step": step, "h": t.shape[0]})
+    Image.fromarray((255 - page * 255).astype(np.uint8)).save(sheet)
+    return {"sheet": str(sheet), "cells": out}
+
+
+def fill(words, cells, found):
+    """把第二次讀到的放回原來的位置：同一塊讀了幾遍，取最多次的"""
+    out = list(words)
+    for c in cells:
+        got = [[] for _ in range(COPIES)]
+        for t, x, y, w, h in found:
+            if not (c["y"] - 12 < y + h / 2 < c["y"] + c["h"] + 12 and c["x"] - 20 < x + w / 2 < c["x"] + c["step"] * COPIES):
+                continue
+            a = min(COPIES - 1, max(0, int((x - c["x"] + 8) // c["step"])))
+            b = min(COPIES - 1, max(a, int((x + w - c["x"] - 8) // c["step"])))
+            n = b - a + 1
+            if n > 1 and len(t) % n == 0 and t == t[:len(t) // n] * n:      # 連在一起讀成一個字：A1A1A1
+                for j in range(n):
+                    got[a + j].append((x, t[:len(t) // n]))
+            else:
+                got[a].append((x, t))
+        said = ["".join(t for _, t in sorted(g)) for g in got if g]
+        if said:
+            out.append([max(said, key=lambda s: (said.count(s), -len(s))), *c["at"]])
+    return out
+
+
 _NUM = re.compile(r"[-+−–]?\d+(?:\.\d+)?(?:\s*±\s*\d+(?:\.\d+)?)?%?")
 _LOOK = str.maketrans("OoQlI|", "000111")
 

@@ -24,7 +24,7 @@ class SelfTest {
         int bad = 1;
         try {
             var c = web.CoreWebView2;
-            await c.ExecuteScriptAsync("window.uiTestShots = true; window.uiTestPart = '" + Environment.GetEnvironmentVariable("PEARLITE_TEST_PART") + "';" + File.ReadAllText(script));
+            await c.ExecuteScriptAsync("window.uiTestShots = true; window.uiTestPart = '" + Environment.GetEnvironmentVariable("PEARLITE_TEST_PART") + "'; window.uiTestData = " + (File.Exists(Environment.GetEnvironmentVariable("PEARLITE_TEST_DATA") ?? "") ? File.ReadAllText(Environment.GetEnvironmentVariable("PEARLITE_TEST_DATA")) : "null") + ";" + File.ReadAllText(script));
             for (var t = DateTime.Now; (DateTime.Now - t).TotalMinutes < 6; await Task.Delay(150)) {
                 var q = json.Deserialize<Dictionary<string, object>>(await c.ExecuteScriptAsync("({shot: window.uiTest ? window.uiTest.shot : null, done: !!(window.uiTest && window.uiTest.done)})"));
                 if (q["shot"] is string n) {
@@ -38,6 +38,8 @@ class SelfTest {
             var r = await c.ExecuteScriptAsync("JSON.stringify({done: window.uiTest.done, errors: window.uiTest.errors, results: window.uiTest.results}, null, 1)");
             r = json.Deserialize<string>(r);
             File.WriteAllText(Path.Combine(Out, "ui-results.json"), r);
+            var extra = json.Deserialize<string>(await c.ExecuteScriptAsync("JSON.stringify(window.uiTest.data || null)"));
+            if (extra != "null") File.WriteAllText(Path.Combine(Out, "data.json"), extra);
             bad = json.ConvertToType<int>(json.DeserializeObject(await c.ExecuteScriptAsync("window.uiTest.done && !window.uiTest.errors.length && window.uiTest.results.every(r => r[1]) ? 0 : 1")));
         } catch (Exception x) { File.WriteAllText(Path.Combine(Out, "host-error.txt"), x.ToString()); }
         w.BeginInvoke(close);

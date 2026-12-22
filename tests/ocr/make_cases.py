@@ -9,6 +9,11 @@ out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 F = {"arial": "/System/Library/Fonts/Supplemental/Arial.ttf", "arialb": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
      "times": "/System/Library/Fonts/Supplemental/Times New Roman.ttf", "menlo": "/System/Library/Fonts/Menlo.ttc",
      "hei": "/System/Library/Fonts/STHeiti Medium.ttc", "song": "/System/Library/Fonts/Supplemental/Songti.ttc"}
+if sys.platform == "win32":                           # 沒有的字體用相近的代替
+    W = Path("C:/Windows/Fonts")
+    pick = lambda *names: str(next(W / n for n in names if (W / n).exists()))  # noqa: E731
+    F = {"arial": pick("arial.ttf"), "arialb": pick("arialbd.ttf"), "times": pick("times.ttf"), "menlo": pick("consola.ttf"),
+         "hei": pick("msjh.ttc", "msyh.ttc", "simsun.ttc", "arial.ttf"), "song": pick("simsun.ttc", "msyh.ttc", "msjh.ttc", "arial.ttf")}
 
 
 def draw(name, rows, style="grid", font="arial", size=13, scale=2, widths=None, dark=False, align="right", excel=False, pad=6, caption=None):
