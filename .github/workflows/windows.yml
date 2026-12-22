@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write      # 只用來把測試結果放到 refs/ci/…（不是分支，頁面上看不到），不登入也能用 git 取得
 concurrency:
-  group: windows-${{ github.ref }}
+  group: windows-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:

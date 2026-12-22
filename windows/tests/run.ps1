@@ -1,7 +1,7 @@
 ﻿# 測試打包好的 Windows 版：windows\tests\run.ps1 <解壓縮後的 Pearlite 資料夾> <結果資料夾> [要測的部分]
 # 部分：engine、backend、templates-<語言>（每種範本的每個開關）、ui-<語言>（其他操作），語言＝zh-Hant、zh-Hans、en；
 #       ocr-<Windows 的語言>（內建識圖考試，那個語言要裝好「光學字元辨識」）；不寫就全部測。各部分互不相干，可以分開同時跑
-param([string]$App, [string]$Out, [string[]]$Parts = @('engine', 'backend', 'ui-zh-Hant', 'ui-zh-Hans', 'ui-en', 'templates-zh-Hant', 'templates-zh-Hans', 'templates-en', 'ocr-en-US'))
+param([string]$App, [string]$Out, [string[]]$Parts = @('engine', 'backend', 'ui-zh-Hant', 'ui-zh-Hans', 'ui-en', 'templates-zh-Hant', 'templates-zh-Hans', 'templates-en', 'ocr-en-US'), [int]$Seed = 21)
 $ErrorActionPreference = 'Stop'
 $env:PYTHONUTF8 = '1'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -61,7 +61,7 @@ foreach ($part in $Parts | Where-Object { $_ -match '^(ui|templates)-' }) {
 foreach ($part in $Parts | Where-Object { $_ -like 'ocr-*' }) { foreach ($set in 'cases', 'random') {
     $o = Join-Path $Out "$part\$set"; $q = Join-Path $Work $set
     New-Item $o -ItemType Directory -Force | Out-Null
-    if ($set -eq 'cases') { & $Py -X utf8 (Join-Path $Root 'tests\ocr\make_cases.py') $q } else { & $Py -X utf8 -c "import sys, runpy; sys.path.insert(0, sys.argv[1]); p = sys.argv[1] + '/make_random.py'; sys.argv = [p, *sys.argv[2:]]; runpy.run_path(p, run_name='__main__')" (Join-Path $Root 'tests\ocr') $q 7 40 }
+    if ($set -eq 'cases') { & $Py -X utf8 (Join-Path $Root 'tests\ocr\make_cases.py') $q } else { & $Py -X utf8 -c "import sys, runpy; sys.path.insert(0, sys.argv[1]); p = sys.argv[1] + '/make_random.py'; sys.argv = [p, *sys.argv[2:]]; runpy.run_path(p, run_name='__main__')" (Join-Path $Root 'tests\ocr') $q $Seed 40 }
     $env:PEARLITE_TEST_DATA = Join-Path $Work 'files.json'; $env:PEARLITE_OCR_LANG = $part.Substring(4)
     [IO.File]::WriteAllText($env:PEARLITE_TEST_DATA, (ConvertTo-Json @((Get-ChildItem $q -Filter *.png).FullName)))
     $p = Start-Process (Join-Path $App 'Pearlite.exe') @('--test', ('"' + (Join-Path $PSScriptRoot 'ocr_test.js') + '"'), ('"' + $o + '"')) -PassThru

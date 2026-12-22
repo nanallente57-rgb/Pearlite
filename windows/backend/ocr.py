@@ -50,7 +50,9 @@ def table_from_words(words):
                 cells.append(cur)
                 cur = [i, x0, x1, t]
         cells.append(cur)
-    cells = _table_only(cells)
+    cells = _table_only(_rejoin(cells, H))
+    at = sorted({c[0] for c in cells})                # 拿掉的列不留空白
+    cells = [[at.index(c[0]), *c[1:]] for c in cells]
     # 欄：窄的格子先定位置；橫跨好幾欄的（合併的標題）不拿來定
     cols = []
     for _, x0, x1, _ in sorted(cells, key=lambda c: c[2] - c[1]):
@@ -60,11 +62,38 @@ def table_from_words(words):
         elif len(hit) == 1:
             hit[0][0], hit[0][1] = min(hit[0][0], x0), max(hit[0][1], x1)
     cols.sort()
-    out = [[""] * len(cols) for _ in rows]
+    out = [[""] * len(cols) for _ in at]
     for i, x0, x1, t in cells:
         k = max(range(len(cols)), key=lambda j: (min(x1, cols[j][1]) - max(x0, cols[j][0]), -abs(x0 + x1 - cols[j][0] - cols[j][1])))
         out[i][k] = f"{out[i][k]} {t}".strip()
     return tidy(out)
+
+
+def _rejoin(cells, H):
+    """字距寬的字體，「Rate (C)」「Ref. 12」「8.18 ± 0.39」會斷開：中間不是真的欄界就接回去。
+    欄界＝其他列在這個位置都是空的，而且兩邊都有數據"""
+    rows = {}
+    for c in cells:
+        rows.setdefault(c[0], []).append(list(c))
+    out = []
+    for i, r in rows.items():
+        cur = r[0]
+        for c in r[1:]:
+            a, b = cur[2], c[1]
+            joined = False
+            if b - a < 1.5 * H:
+                m = (a + b) / 2
+                others = [o for k, o in rows.items() if k != i]
+                joined = (c[3][0] in "±(（" or cur[3][-1] == "±" or any(x0 < m < x1 for o in others for _, x0, x1, _ in o)
+                          or not any(x0 < cur[2] and x1 > cur[1] for o in others for _, x0, x1, _ in o)
+                          or not any(x0 < c[2] and x1 > c[1] for o in others for _, x0, x1, _ in o))
+            if joined:
+                cur = [i, cur[1], max(cur[2], c[2]), f"{cur[3]} {c[3]}"]
+            else:
+                out.append(cur)
+                cur = c
+        out.append(cur)
+    return out
 
 
 def _table_only(cells):
@@ -246,6 +275,15 @@ def _join(parts):
 def _tidy(t):
     """Windows 固定會認錯的寫法；數字只在改完確定是數字時才改"""
     t = re.sub(r"\(\s*[oO0º'’°]\s*[cC]\s*\)", "(°C)", re.sub(r"\(\s*[oO0º]\s*\)", "(°)", t))
+    t = re.sub(r"\(\s*(?:96|0/0|9/0|%)\s*\)", "(%)", re.sub(r"\(M.a\)", "(MPa)", re.sub(r"\((?:nn|rn|III|IIl|IIL)A\)", "(mA)", t)))
+    if not re.search(r"radius|bond|lattice|mass|weight|半徑|半径|鍵|键|質量|质量", t, re.I):      # 沒有希臘字母的語言讀不出 μ
+        t = re.sub(r"\((?:u|p|g|W|Yi|gu|pu|Li|IJ|IJ-)\s?[mn]\)", "(μm)", t)
+    t = {"Sic": "SiC", "sic": "SiC", "SIC": "SiC"}.get(t, re.sub(r"\bA[1lI](\d)[0O](\d)", r"Al\1O\2", re.sub(r"\b(Ti|Zr|Si|Ce|Hf|Sn|Mn|Mo|Ge|Ru|Cr|W|V)0(?=\d)", r"\1O", t)))
+    t = re.sub(r"^A1(?=-[a-z]|\s?\((?:at|wt|mol))", "Al", re.sub(r"^S[lI]$", "S1", t.replace("Ø", "0")))
+    t = re.sub(r"(?<=\d)\s?[•·]\s?(?=\d)", ".", t)
+    if re.fullmatch(r"[-+]?[\d.\sIl]*\d[\d.\sIl]*e[-+]?\d+", t):
+        t = re.sub(r"[Il]", "1", re.sub(r"\s", "", t))
+    t = re.sub(r"^[—–](?=\s?[\d.])\s?", "-", t)
     t = re.sub(r"^2[9e6]\s*\(°\)$", "2θ (°)", t)
     t = re.sub(r"(?<![\d.])(\d+)0/0(?!\d)", r"\1%", t)    # 1% → 10/0
     t = re.sub(r"(?<=\d)\s*[—–]\s*(?=\d)", "–", {"yl": "y1", "Yl": "y1", "xl": "x1"}.get(t, t))
@@ -257,7 +295,15 @@ def _tidy(t):
 
 
 def merge(words, first):
-    """逐格讀到的為準；格子以外的字用整張讀到的補上"""
+    """逐格讀到的為準；格子以外的字用整張讀到的補上。
+    兩次都是數字、但長短不同＝有一次漏了小數點或一個字，用長的"""
+    num = re.compile(r"[-+−]?\d+(\.\d+)?([eE][-+]?\d+)?")
+    fixed = []
+    for t, x, y, a, b in words:
+        f = _tidy("".join(w[0] for w in sorted(first, key=lambda w: w[1]) if x - 3 < w[1] + w[3] / 2 < x + a + 3 and y - 3 < w[2] + w[4] / 2 < y + b + 3))
+        n = re.sub(r"\D", "", t) == re.sub(r"\D", "", f)      # 數字一樣、只有符號不同：用讀成正常數字的那一次
+        fixed.append([f if num.fullmatch(f) and (len(f) > len(t) if num.fullmatch(t) else n) else t, x, y, a, b])
+    words = fixed
     return words + [w for w in first if not any(x - 3 < w[1] + w[3] / 2 < x + a + 3 and y - 3 < w[2] + w[4] / 2 < y + b + 3 for _, x, y, a, b in words)]
 
 
