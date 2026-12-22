@@ -98,7 +98,7 @@ class MainWindow : Form {
         CoreWebView2Environment env;
         try {
             env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(test != null ? Program.Cache : Program.Local, "WebView2"));
-        } catch (WebView2RuntimeNotFoundException) {
+        } catch (WebView2RuntimeNotFoundException) when (test == null) {
             if (MessageBox.Show(this, Say("這台電腦缺少 Microsoft Edge WebView2（Windows 10、11 通常已經內建）。要打開微軟的下載頁嗎？安裝後再開啟 Pearlite。",
                     "Microsoft Edge WebView2 is missing (it normally comes with Windows 10 and 11). Open Microsoft's download page? Install it, then start Pearlite again."),
                     "Pearlite", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)

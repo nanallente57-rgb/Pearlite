@@ -24,7 +24,8 @@
   await until(() => S.ready, 180000, '啟動');
   ok(!S.docs.length && !S.projects.length, '要在全新的資料夾上跑');
 
-  for (const s of S.specs) await step('範本 ' + s.id, async () => {
+  const part = window.uiTestPart;                      // templates＝只測每種範本；ui＝其他操作；沒指定＝全部
+  if (part !== 'ui') for (const s of S.specs) await step('範本 ' + s.id, async () => {
     await nd(s.id);
     ok(S.hits.length > 0 && S.preview.w > 100, '沒有畫出來');
     ok($$('.panel section').length >= 3, '設定面板沒有出來');
@@ -44,6 +45,7 @@
     return `${S.sizeText}，換了 ${n} 個設定`;
   });
 
+  if (part === 'templates') { console.error = err0; T.done = true; return; }
   await step('表格改數字，圖跟著變', async () => {
     await nd('line');
     const u = S.preview.url, el = $('.table input.cell[data-r="1"]:not([data-c="0"])') || $$('.table input.cell')[4];

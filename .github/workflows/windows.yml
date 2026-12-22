@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [engine, backend, ui-zh-Hant, ui-zh-Hans, ui-en]
+        part: [engine, backend, templates-zh-Hant, templates-zh-Hans, templates-en, ui-zh-Hant, ui-zh-Hans, ui-en]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v6
@@ -52,6 +52,18 @@ jobs:
           Get-ChildItem 'C:\下載 測試' -Recurse -File | ForEach-Object { Set-Content -LiteralPath $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3" }
           Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version | Format-List
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolution: $_" }
+      - name: WebView2
+        shell: pwsh
+        run: |
+          # Windows 10、11 內建；GitHub 的 Windows Server 不一定有，沒有就裝微軟的安裝檔
+          $k = '\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          $v = "HKLM:\SOFTWARE\WOW6432Node$k", "HKLM:\SOFTWARE$k", "HKCU:\Software$k" | ForEach-Object { (Get-ItemProperty $_ -ErrorAction SilentlyContinue).pv } | Where-Object { $_ }
+          "WebView2: $v"
+          if (-not $v) {
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile wv2.exe
+            if ((Get-AuthenticodeSignature wv2.exe).Status -ne 'Valid') { throw 'signature' }
+            Start-Process .\wv2.exe '/silent /install' -Wait
+          }
       - name: Test
         shell: pwsh
         run: ./windows/tests/run.ps1 'C:\下載 測試\Pearlite' results '${{ matrix.part }}'

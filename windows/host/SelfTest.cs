@@ -24,8 +24,8 @@ class SelfTest {
         int bad = 1;
         try {
             var c = web.CoreWebView2;
-            await c.ExecuteScriptAsync("window.uiTestShots = true;" + File.ReadAllText(script));
-            for (var t = DateTime.Now; (DateTime.Now - t).TotalMinutes < 12; await Task.Delay(150)) {
+            await c.ExecuteScriptAsync("window.uiTestShots = true; window.uiTestPart = '" + Environment.GetEnvironmentVariable("PEARLITE_TEST_PART") + "';" + File.ReadAllText(script));
+            for (var t = DateTime.Now; (DateTime.Now - t).TotalMinutes < 6; await Task.Delay(150)) {
                 var q = json.Deserialize<Dictionary<string, object>>(await c.ExecuteScriptAsync("({shot: window.uiTest ? window.uiTest.shot : null, done: !!(window.uiTest && window.uiTest.done)})"));
                 if (q["shot"] is string n) {
                     using (var f = File.Create(Path.Combine(Out, n + ".png"))) await c.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, f);
@@ -33,6 +33,7 @@ class SelfTest {
                     await c.ExecuteScriptAsync("window.uiTest.shot = null");
                 }
                 if (q["done"] is bool d && d) break;
+                if (DateTime.Now.Second % 10 == 0) File.WriteAllText(Path.Combine(Out, "progress.txt"), await c.ExecuteScriptAsync("window.uiTest ? [window.uiTest.results.length, window.uiTest.results.slice(-1), window.uiTest.errors.slice(0, 3)] : document.body.innerText.slice(0, 500)"));
             }
             var r = await c.ExecuteScriptAsync("JSON.stringify({done: window.uiTest.done, errors: window.uiTest.errors, results: window.uiTest.results}, null, 1)");
             r = json.Deserialize<string>(r);

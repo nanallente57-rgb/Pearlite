@@ -98,7 +98,7 @@ def run_script(q):
                str(p), str(base.BASE)]
     else:
         cmd = [sys.executable, str(p)]
-    r = subprocess.run(cmd, cwd=p.parent, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace",
+    r = subprocess.run(cmd, cwd=p.parent, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace",
                        creationflags=0x08000000 if base.WIN else 0)
     out = (r.stdout + r.stderr).strip()
     if r.returncode:

@@ -2,6 +2,7 @@
 改了引擎之後用來確認「沒動到的圖一模一樣」：
     <python> tests/render_all.py <引擎所在資料夾> <結果.json>        （資料夾裡有 engine/、figkit.py、data/）
     <python> tests/render_all.py --compare 舊.json 新.json
+加 --shard 1/4 只畫其中四分之一（分幾份同時跑比較快）。
 加 --fuzz 會另外把每個選項的每個值都試一遍（只看有沒有出錯）；--docs <資料夾> 連同存好的圖（.json）一起畫。"""
 import copy
 import hashlib
@@ -55,7 +56,8 @@ def doc_of(s, mode, options=None, tables=None):
     return {"template": s["id"], "mode": mode, "tables": copy.deepcopy(tables or d["tables"]), "options": {**copy.deepcopy(d["options"]), **(options or {})}}
 
 
-for s in specs.SPECS:
+k, n = map(int, args[args.index("--shard") + 1].split("/")) if "--shard" in args else (1, 1)
+for s in specs.SPECS[k - 1::n]:
     for m in s["modes"]:
         draw(f"{s['id']}/{m['id']}", doc_of(s, m["id"]))
         draw(f"{s['id']}/{m['id']}/empty", {**doc_of(s, m["id"]), "tables": {k: {**t, "rows": []} for k, t in s["defaults"]["tables"].items()}})
