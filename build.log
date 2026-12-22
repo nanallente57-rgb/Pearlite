@@ -1,0 +1,62 @@
+Collecting contourpy==1.4.0 (from -r D:\a\Pearlite\Pearlite\windows\requirements.txt (line 2))
+  Downloading contourpy-1.4.0-cp314-cp314-win_amd64.whl.metadata (3.8 kB)
+Collecting cycler==0.12.1 (from -r D:\a\Pearlite\Pearlite\windows\requirements.txt (line 3))
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting et_xmlfile==2.0.0 (from -r D:\a\Pearlite\Pearlite\windows\requirements.txt (line 4))
+  Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+Collecting fonttools==4.69.1 (from -r D:\a\Pearlite\Pearlite\windows\requirements.txt (line 5))
+  Downloading fonttools-4.69.1-cp314-cp314-win_amd64.whl.metadata (150 kB)
+Collecting kiwisolver==1.5.1 (from -r D:\a\Pearlite\Pearlite\windows\requirements.txt (line 6))
+  Downloading kiwisolver-1.5.1-cp314-cp314-win_amd64.whl.metadata (5.2 kB)
+Collecting matplotlib==3.11.2 (from -r D:\a\Pearlite\Pearlite\windows\requirements.txt (line 7))
+  Downloading matplotlib-3.11.2-cp314-cp314-win_amd64.whl.metadata (80 kB)
+Collecting numpy==2.5.5 (from -r D:\a\Pearlite\Pearlite\windows\requirements.txt (line 8))
+  Downloading numpy-2.5.5-cp314-cp314-win_amd64.whl.metadata (6.6 kB)
+Collecting openpyxl==3.1.5 (from -r D:\a\Pearlite\Pearlite\windows\requirements.txt (line 9))
+  Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+Collecting packaging==26.4 (from -r D:\a\Pearlite\Pearlite\windows\requirements.txt (line 10))
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pandas==3.1.2 (from -r D:\a\Pearlite\Pearlite\windows\requirements.txt (line 11))
+  Downloading pandas-3.1.2-cp314-cp314-win_amd64.whl.metadata (16 kB)
+Collecting pillow==13.0.0 (from -r D:\a\Pearlite\Pearlite\windows\requirements.txt (line 12))
+  Downloading pillow-13.0.0-cp314-cp314-win_amd64.whl.metadata (9.3 kB)
+Collecting pyparsing==3.3.3 (from -r D:\a\Pearlite\Pearlite\windows\requirements.txt (line 13))
+  Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+Collecting python-dateutil==4.0.0 (from -r D:\a\Pearlite\Pearlite\windows\requirements.txt (line 14))
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata==2026.6 (from -r D:\a\Pearlite\Pearlite\windows\requirements.txt (line 15))
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Downloading contourpy-1.4.0-cp314-cp314-win_amd64.whl (240 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+Downloading fonttools-4.69.1-cp314-cp314-win_amd64.whl (3.0 MB)
+   ---------------------------------------- 3.0/3.0 MB 12.4 MB/s  0:00:00
+Downloading kiwisolver-1.5.1-cp314-cp314-win_amd64.whl (72 kB)
+Downloading matplotlib-3.11.2-cp314-cp314-win_amd64.whl (9.5 MB)
+   ---------------------------------------- 9.5/9.5 MB 31.1 MB/s  0:00:00
+Downloading numpy-2.5.5-cp314-cp314-win_amd64.whl (12.7 MB)
+   ---------------------------------------- 12.7/12.7 MB 61.3 MB/s  0:00:00
+Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pandas-3.1.2-cp314-cp314-win_amd64.whl (10.8 MB)
+   ---------------------------------------- 10.8/10.8 MB 27.1 MB/s  0:00:00
+Downloading pillow-13.0.0-cp314-cp314-win_amd64.whl (7.3 MB)
+   ---------------------------------------- 7.3/7.3 MB 90.0 MB/s  0:00:00
+Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, python-dateutil, pyparsing, pillow, pandas, packaging, openpyxl, numpy, matplotlib, kiwisolver, fonttools, et_xmlfile, cycler, contourpy
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 et_xmlfile-2.0.0 fonttools-4.69.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 openpyxl-3.1.5 packaging-26.4 pandas-3.1.2 pillow-13.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 tzdata-2026.6
+needs msvcp140.dll: _multiarray_umath.cp314-win_amd64.pyd, _pocketfft_umath.cp314-win_amd64.pyd, msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll, aggregations.cp314-win_amd64.pyd, msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll
+  Determining projects to restore...
+  Restored D:\a\Pearlite\Pearlite\windows\host\Pearlite.csproj (in 6.83 sec).
+  Pearlite -> D:\a\Pearlite\Pearlite\build.noindex\windows\host\Pearlite.exe
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:13.84
+3.14.2 (tags/v3.14.2:df79316, Dec  5 2025, 17:18:21) [MSC v.1944 64 bit (AMD64)]
+Pearlite-1.0.1-windows-x64.zip  62 MB  SHA-256 ac829df96d76d214d24ec0533a35ff77185abefd5af4056d7fbc817927a24934
