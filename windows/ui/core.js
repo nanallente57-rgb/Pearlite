@@ -430,7 +430,7 @@ export async function readWords(path) {
   for (const again of [false, true]) {
     const m = await api('ocr_cells', { path, words, first, again });
     if (!m.sheet) { if (again) break; return { words: first, first, language: a.language }; }
-    words = (await api('ocr_fill', { words, cells: m.cells, found: (await host('ocr', { path: m.sheet })).words })).words;
+    words = (await api('ocr_fill', { again, words, cells: m.cells, found: (await host('ocr', { path: m.sheet })).words })).words;
   }
   return { words: (await api('ocr_merge', { words, first })).words, first, language: a.language };
 }

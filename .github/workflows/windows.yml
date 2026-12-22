@@ -3,9 +3,10 @@ name: Windows
 on:
   push:
     branches: [windows]
+    tags: ['windows-*']      # windows-1.0.1 → 測試全過之後，把壓縮檔放到 v1.0.1 的下載頁
   workflow_dispatch:
 permissions:
-  contents: write      # 只用來把測試結果放到 refs/ci/…（不是分支，頁面上看不到），不登入也能用 git 取得
+  contents: write      # 把測試結果放到 refs/ci/…（不是分支，頁面上看不到），不登入也能用 git 取得；還有發布時放壓縮檔
 concurrency:
   group: windows-${{ github.sha }}
   cancel-in-progress: true
@@ -83,3 +84,24 @@ jobs:
           git init -q && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "${{ github.sha }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/ci/${{ matrix.part }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/windows-')
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          name: Pearlite-windows-x64
+          path: pack
+      - name: Add the zip to the release
+        run: |
+          v="v${GITHUB_REF_NAME#windows-}"
+          gh release view "$v" --json body -q .body > old.md
+          gh release upload "$v" pack/Pearlite-*.zip
+          grep -q 'windows/release-note' old.md || { { cat old.md; echo; cat windows/release-note.md; } > new.md; gh release edit "$v" --notes-file new.md; }
+          ( cd pack && sha256sum Pearlite-*.zip )

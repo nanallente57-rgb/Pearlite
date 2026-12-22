@@ -62,6 +62,14 @@ def table_from_words(words):
         elif len(hit) == 1:
             hit[0][0], hit[0][1] = min(hit[0][0], x0), max(hit[0][1], x1)
     cols.sort()
+    j = 0
+    while j + 1 < len(cols):                          # 相鄰兩欄從來沒有同時有字，又有格子橫跨兩邊 → 其實是同一欄（靠左、靠右沒對齊）
+        a, b = cols[j], cols[j + 1]
+        on = [{c[0] for c in cells if min(c[2], k[1]) > max(c[1], k[0]) and not (c[1] < a[1] and c[2] > b[0])} for k in (a, b)]
+        if not on[0] & on[1] and sum(c[1] < a[1] and c[2] > b[0] for c in cells) >= 1:
+            cols[j:j + 2] = [[a[0], b[1]]]
+        else:
+            j += 1
     out = [[""] * len(cols) for _ in at]
     for i, x0, x1, t in cells:
         k = max(range(len(cols)), key=lambda j: (min(x1, cols[j][1]) - max(x0, cols[j][0]), -abs(x0 + x1 - cols[j][0] - cols[j][1])))
@@ -84,11 +92,11 @@ def _rejoin(cells, H):
             if b - a < 1.5 * H:
                 m = (a + b) / 2
                 others = [o for k, o in rows.items() if k != i]
-                joined = (c[3][0] in "±(（" or cur[3][-1] == "±" or any(x0 < m < x1 for o in others for _, x0, x1, _ in o)
+                joined = (c[3][0] in "±(（" or re.match(r"\+\s?\d", c[3]) or cur[3][-1] == "±" or any(x0 < m < x1 for o in others for _, x0, x1, _ in o)
                           or not any(x0 < cur[2] and x1 > cur[1] for o in others for _, x0, x1, _ in o)
                           or not any(x0 < c[2] and x1 > c[1] for o in others for _, x0, x1, _ in o))
             if joined:
-                cur = [i, cur[1], max(cur[2], c[2]), f"{cur[3]} {c[3]}"]
+                cur = [i, cur[1], max(cur[2], c[2]), re.sub(r"(?<=\d) \+ ?(?=\d)", " ± ", f"{cur[3]} {c[3]}")]
             else:
                 out.append(cur)
                 cur = c
@@ -240,9 +248,9 @@ def cells(path, words, first, sheet, again=False):
     return _sheet(ink, found, T, sheet, **(MANY if again else ONE))
 
 
-def fill(words, cells, found):
-    """把第二次讀到的放回原來的位置：同一塊讀了幾遍，取最多次的"""
-    out = list(words)
+def fill(words, cells, found, last=False):
+    """把第二次讀到的放回原來的位置：同一塊讀了幾遍，取最多次的。last：還是讀不到的，兩邊都是數字的小塊就是 ±"""
+    out, left = list(words), []
     for c in cells:
         n0, got = c["n"], [[] for _ in range(c["n"])]
         for t, x, y, w, h in found:
@@ -260,6 +268,12 @@ def fill(words, cells, found):
         if said:
             t, (_, _, w, h) = _tidy(max(said, key=lambda s: (said.count(s), -len(s)))), c["at"]
             out.append(["1" if w < 0.5 * h and re.fullmatch(r"[lIi1|\s]{2,}|[l|]", t) else t, *c["at"]])      # 一個字寬的格子讀成「lill」，其實是 1
+        else:
+            left.append(c["at"])
+    for x, y, w, h in left if last else []:
+        side = [t for t in out if abs(t[2] + t[4] / 2 - y - h / 2) < 0.6 * h and re.search(r"\d", t[0])]
+        if w < 1.6 * h and any(0 < x - t[1] - t[3] < 1.6 * max(h, t[4]) for t in side) and any(0 < t[1] - x - w < 1.6 * max(h, t[4]) for t in side):
+            out.append(["±", x, y, w, h])
     return out
 
 
@@ -281,6 +295,7 @@ def _tidy(t):
     t = {"Sic": "SiC", "sic": "SiC", "SIC": "SiC"}.get(t, re.sub(r"\bA[1lI](\d)[0O](\d)", r"Al\1O\2", re.sub(r"\b(Ti|Zr|Si|Ce|Hf|Sn|Mn|Mo|Ge|Ru|Cr|W|V)0(?=\d)", r"\1O", t)))
     t = re.sub(r"^A1(?=-[a-z]|\s?\((?:at|wt|mol))", "Al", re.sub(r"^S[lI]$", "S1", t.replace("Ø", "0")))
     t = re.sub(r"(?<=\d)\s?[•·]\s?(?=\d)", ".", t)
+    t = re.sub(r"^([-+]?\d+\.\d+)\s+(?:\+\s*)?(\d+\.\d+)$", r"\1 ± \2", t)      # 中間的 ± 沒讀到
     if re.fullmatch(r"[-+]?[\d.\sIl]*\d[\d.\sIl]*e[-+]?\d+", t):
         t = re.sub(r"[Il]", "1", re.sub(r"\s", "", t))
     t = re.sub(r"^[—–](?=\s?[\d.])\s?", "-", t)

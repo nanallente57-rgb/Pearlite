@@ -1,0 +1,5 @@
+**Windows (beta):** download the zip with `windows` in its name, extract the whole folder, and open `Pearlite.exe`. Windows shows “Windows protected your PC” the first time, because the app is not code-signed: click More info, then Run anyway. It has passed automated tests on GitHub’s Windows machines, but nobody has used it on their own PC yet. Please report anything that looks wrong.
+
+**Windows（測試版）：** 下載名稱有 `windows` 的壓縮檔，整個解壓縮後打開 `Pearlite.exe`。第一次出現「Windows 已保護您的電腦」時，按「其他資訊」，再按「仍要執行」。這一版只在 GitHub 的 Windows 電腦上自動測試過，還沒有人實際用過，遇到問題請回報。
+
+**Windows（测试版）：** 下载名称里有 `windows` 的压缩包，整个解压后打开 `Pearlite.exe`。第一次出现“Windows 已保护你的电脑”时，点“更多信息”，再点“仍要运行”。这一版只在 GitHub 的 Windows 电脑上自动测试过，还没有人实际用过，遇到问题请反馈。

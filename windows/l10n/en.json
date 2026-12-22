@@ -26,7 +26,6 @@
  "檔案": "Files",
  "圖庫、專案、匯入的照片和匯出的圖都放在資料夾（{0}），可以自己整理。快取是預覽和縮圖，清除後會在需要時重畫。": "Your library, projects, imported photos and exported figures are in this folder ({0}); you can organize it yourself. The cache holds previews and thumbnails, which are redrawn when needed.",
  "在檔案總管中打開": "Open in File Explorer",
- "使用 Windows 的文字辨識，全部在這台電腦上處理。": "Uses Windows text recognition. Everything stays on this PC.",
  "金鑰加密存在這台電腦，只有你的 Windows 帳號能讀取。": "The key is stored encrypted on this PC; only your Windows account can read it.",
  "CSV、Excel、.xy、.txt（也可以直接拖進表格）　Ctrl+Shift+I": "CSV, Excel, .xy, .txt (or drag a file onto the table)  Ctrl+Shift+I",
  "在 Excel、Origin 選好儲存格按 Ctrl+C，再按這裡；剪貼簿裡是表格截圖也可以　Ctrl+Shift+V": "Copy cells in Excel or Origin with Ctrl+C, then click here. A screenshot of a table on the clipboard also works  Ctrl+Shift+V",
@@ -34,5 +33,6 @@
  "無法移到資源回收筒": "Couldn’t move it to the Recycle Bin",
  "金鑰存不起來": "Couldn’t save the key",
  "已經有同名的檔案，要取代嗎？": "A file with this name already exists. Replace it?",
- "{0} 欄：{1}": "Column {0}: {1}"
+ "{0} 欄：{1}": "Column {0}: {1}",
+ "使用 Windows 的文字辨識，全部在這台電腦上處理。能辨識哪些語言，取決於 Windows 安裝了哪些語言。": "Uses Windows text recognition. Everything stays on this PC. It reads the languages installed in Windows."
 }

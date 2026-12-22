@@ -137,7 +137,7 @@
 "仰角": "Elevation",
 "仰角 {0}°　方位角 {1}°": "Elevation {0}°   Azimuth {1}°",
 "位置": "Position",
-"使用 Windows 的文字辨識，全部在這台電腦上處理。": "Uses Windows text recognition. Everything stays on this PC.",
+"使用 Windows 的文字辨識，全部在這台電腦上處理。能辨識哪些語言，取決於 Windows 安裝了哪些語言。": "Uses Windows text recognition. Everything stays on this PC. It reads the languages installed in Windows.",
 "使用手冊": "User Manual",
 "例如 5000": "e.g. 5000",
 "例如 Fig. 3b": "e.g. Fig. 3b",
