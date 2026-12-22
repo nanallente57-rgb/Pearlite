@@ -132,9 +132,9 @@ class MainWindow : Form {
 
     string StartPython() {
         var exe = Path.Combine(Program.Base, "python", "python.exe");
-        python = Process.Start(new ProcessStartInfo(exe, "-X utf8 -u \"" + Path.Combine(Program.Base, "backend", "main.py") + "\"") {
+        python = Process.Start(new ProcessStartInfo(exe, "-X utf8 -u \"" + Path.Combine(Program.Base, "backend", "main.py") + "\" --parent " + Process.GetCurrentProcess().Id) {
             UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Program.Base,
-            RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true });
+            RedirectStandardOutput = true, RedirectStandardError = true });
         var err = new System.Text.StringBuilder();
         python.ErrorDataReceived += (s, e) => { if (e.Data != null) lock (err) err.AppendLine(e.Data); };
         python.BeginErrorReadLine();
@@ -168,7 +168,7 @@ class MainWindow : Form {
     }
     protected override void OnFormClosed(FormClosedEventArgs e) {
         base.OnFormClosed(e);
-        try { if (python != null && !python.HasExited) { python.StandardInput.Close(); if (!python.WaitForExit(1500)) python.Kill(); } } catch (InvalidOperationException) { } catch (IOException) { }
+        try { if (python != null && !python.HasExited) python.Kill(); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }     // 該存的介面都存好了；檔案都是先寫好再換上去，不會壞
     }
     protected override void WndProc(ref Message m) {
         if (Program.IsShowMe(m.Msg)) { if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; Activate(); }

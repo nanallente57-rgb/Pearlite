@@ -2,6 +2,7 @@
 外殼程式（host/）啟動它，從第一行輸出拿到網址；只聽 127.0.0.1，而且要帶每次啟動都不同的通行碼。
 開發：python windows/backend/main.py --dev 8321（在瀏覽器打開，不用通行碼）"""
 import contextlib
+import ctypes
 import hmac
 import json
 import mimetypes
@@ -262,12 +263,17 @@ def main():
         log = open(base.CACHE / "log.txt", "w", encoding="utf-8", buffering=1)
         sys.stdout = sys.stderr = log
 
-        def watch():                                  # 外殼關掉（或當掉）時輸入管線會斷：跟著結束，不留在背景
-            with contextlib.suppress(Exception):
-                while sys.stdin.buffer.read(1):
-                    pass
+        def watch():                                  # 外殼關掉（或當掉）就跟著結束，不留在背景
+            # 不能用「讀輸入管道讀到斷」的做法：有執行緒停在讀取時，Windows 載入 numpy 的 DLL 會卡住
+            k = ctypes.WinDLL("kernel32", use_last_error=True)
+            k.OpenProcess.restype = ctypes.c_void_p
+            k.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+            h = k.OpenProcess(0x100000, False, int(sys.argv[sys.argv.index("--parent") + 1]))
+            if h:
+                k.WaitForSingleObject(h, 0xFFFFFFFF)
             os._exit(0)
-        threading.Thread(target=watch, daemon=True).start()
+        if base.WIN:
+            threading.Thread(target=watch, daemon=True).start()
     srv.serve_forever()
 
 

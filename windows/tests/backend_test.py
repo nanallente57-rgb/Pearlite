@@ -21,8 +21,9 @@ def check(name, good, note=""):
         bad.append(name)
 
 
-p = subprocess.Popen([str(app / "python" / "python.exe"), "-X", "utf8", "-u", str(app / "backend" / "main.py")],
-                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
+shell = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"])          # 假裝是外殼
+p = subprocess.Popen([str(app / "python" / "python.exe"), "-X", "utf8", "-u", str(app / "backend" / "main.py"), "--parent", str(shell.pid)],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
 threading.Thread(target=lambda: print(p.stderr.read()), daemon=True).start()
 url = p.stdout.readline().split(" ", 1)[1].strip()
 base, token = url.split("/?t=")
@@ -69,10 +70,12 @@ words = [["T", 10, 10, 20, 20], ["(K)", 34, 10, 40, 20], ["Value", 200, 10, 60, 
 t = ocr.table_from_words(words)
 check("文字位置排成表格", t == [["T (K)", "Value"], ["300", "8.95"], ["400", "12.13"]], str(t))
 r = call("templates")
+s = call("specs")
+check("引擎載入", len(s.get("specs") or []) == 14, str(s)[:200] if not s.get("ok") else "")
 one = sorted(Path(r["path"]).glob("*.py"))[0]
 r = call("run_script", path=str(one))
 check("執行範本程式", not r.get("failed") and r.get("file") and Path(r["file"]).exists(), str(r)[:300])
-p.stdin.close()
+shell.kill()
 try:
     p.wait(10)
     check("外殼關掉後跟著結束", True)
