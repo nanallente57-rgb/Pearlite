@@ -1,0 +1,38 @@
+{
+  "id": "71634AAF-6C6A-459D-AF5E-6F57444B55B6",
+  "mode": "default",
+  "name": "Multi-panel",
+  "options": {
+    "aspect": 0.68,
+    "cols": "2",
+    "font": 7,
+    "journal": "acs",
+    "label_pos": "auto",
+    "layout": "auto",
+    "panel_style": "auto",
+    "width": "double",
+    "zoom_lines": true
+  },
+  "tables": {
+    "default:panels": {
+      "columns": [
+        "fig"
+      ],
+      "rows": [
+        [
+          "id:F7C5F3F8-9FF5-4D54-A10F-E261AC04BEC2"
+        ],
+        [
+          "id:29169C33-56F0-454F-84BE-DACFF774BF9E"
+        ],
+        [
+          "id:D1C871B3-8AF2-4859-AED2-CC6435E64E17"
+        ],
+        [
+          "id:091A4A07-7D5C-4777-91FD-49A8A1267A71"
+        ]
+      ]
+    }
+  },
+  "template": "multi"
+}

@@ -1,0 +1,43 @@
+{
+  "formats": [
+    "pdf",
+    "png",
+    "svg",
+    "tiff"
+  ],
+  "id": "C8471560-1249-4446-B44E-1ADA5FC10E16",
+  "items": [
+    {
+      "ref": "id:29169C33-56F0-454F-84BE-DACFF774BF9E",
+      "t": "fig"
+    },
+    {
+      "ref": "id:F7C5F3F8-9FF5-4D54-A10F-E261AC04BEC2",
+      "t": "fig"
+    },
+    {
+      "ref": "id:D1C871B3-8AF2-4859-AED2-CC6435E64E17",
+      "t": "fig"
+    },
+    {
+      "ref": "id:091A4A07-7D5C-4777-91FD-49A8A1267A71",
+      "t": "fig"
+    },
+    {
+      "ref": "id:3010108B-A93C-4821-AF98-16A4E4779179",
+      "t": "fig"
+    },
+    {
+      "t": "si"
+    },
+    {
+      "ref": "id:71634AAF-6C6A-459D-AF5E-6F57444B55B6",
+      "t": "fig"
+    }
+  ],
+  "kind": "paper",
+  "name": "Paper test",
+  "style": {
+    "typeface": "Arial"
+  }
+}

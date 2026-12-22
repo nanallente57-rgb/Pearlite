@@ -1,0 +1,17 @@
+已輸出 Figure 1（82 × 84 mm）：Figure 1.pdf、Figure 1.png、Figure 1.svg、Figure 1.tiff
+C:\下載 測試\Pearlite\figkit.py:707: UserWarning: There are no gridspecs with layoutgrids. Possibly did not call parent GridSpec with the "figure" keyword
+  fig.savefig(p, dpi=preview_dpi)
+C:\下載 測試\Pearlite\figkit.py:709: UserWarning: There are no gridspecs with layoutgrids. Possibly did not call parent GridSpec with the "figure" keyword
+  fig.savefig(p)
+C:\下載 測試\Pearlite\figkit.py:703: UserWarning: There are no gridspecs with layoutgrids. Possibly did not call parent GridSpec with the "figure" keyword
+  fig.savefig(buf, format="png", dpi=dpi)
+已輸出 Figure 2（82 × 55 mm）：Figure 2.pdf、Figure 2.png、Figure 2.svg、Figure 2.tiff
+已輸出 Figure 3（82 × 59 mm）：Figure 3.pdf、Figure 3.png、Figure 3.svg、Figure 3.tiff
+已輸出 Figure 4（82 × 59 mm）：Figure 4.pdf、Figure 4.png、Figure 4.svg、Figure 4.tiff
+C:\下載 測試\Pearlite\figkit.py:707: UserWarning: There are no gridspecs with layoutgrids. Possibly did not call parent GridSpec with the "figure" keyword
+  fig.savefig(p, dpi=preview_dpi)
+C:\下載 測試\Pearlite\figkit.py:709: UserWarning: There are no gridspecs with layoutgrids. Possibly did not call parent GridSpec with the "figure" keyword
+  fig.savefig(p)
+C:\下載 測試\Pearlite\figkit.py:703: UserWarning: There are no gridspecs with layoutgrids. Possibly did not call parent GridSpec with the "figure" keyword
+  fig.savefig(buf, format="png", dpi=dpi)
+已輸出 Figure S1（178 × 121 mm）：Figure S1.pdf、Figure S1.png、Figure S1.svg、Figure S1.tiff
