@@ -6,7 +6,9 @@
 線掃對齊照片，比例尺自動讀取，拼圖自動對齊。免費，全中文，不用學 Origin。</p>
 
 <p align="center">
-  <a href="../../releases/latest"><b>下載 Mac 版</b></a> · macOS 26 以上 · Apple 晶片 · 中文介面 · 免費
+  <a href="../../releases/latest"><b>下載 Mac 版</b></a> · macOS 26 以上 · Apple 晶片<br>
+  <a href="../../releases/latest"><b>下載 Windows 測試版</b></a> · Windows 10、11 · 64 位元<br>
+  中文介面 · 免費
 </p>
 
 <p align="center"><a href="README.md">English</a> · 繁體中文 · <a href="README.zh-CN.md">简体中文</a></p>
@@ -34,7 +36,7 @@
 
 <p align="center"><img src="docs/images/zh-TW/screenshot-to-figure.gif" width="720" alt="框選螢幕上的表格，數據自動填好，圖就出來了"></p>
 
-框選螢幕上的表格就好，Excel、PDF、論文裡的都可以。Pearlite 讀出數字，讓你核對後匯入，圖就畫好了。用的是 macOS 內建的文字辨識，不用連網。
+框選螢幕上的表格就好，Excel、PDF、論文裡的都可以。Pearlite 讀出數字，讓你核對後匯入，圖就畫好了。用的是系統內建的文字辨識，不用連網。
 
 也可以從 Excel 或 Origin 直接貼上，或拖入 CSV、Excel、`.xy` 檔。
 
@@ -42,7 +44,7 @@
 
 - **不用學龐大的軟體。** Origin、SigmaPlot 功能很多，也要花時間學。Pearlite 只專心做論文圖：選一種圖，放入數據，匯出。
 - **不用看懂英文。** 介面和使用手冊都是繁體中文。
-- **為 Mac 設計。** Origin 是 Windows 軟體，在 Mac 上要[先裝虛擬機和 Windows](https://docs.originlab.com/quick-help/install-origin-on-mac-m1/)。Pearlite 是原生的 Mac App。
+- **Mac 和 Windows 都能用。** Origin 是 Windows 軟體，在 Mac 上要[先裝虛擬機和 Windows](https://docs.originlab.com/quick-help/install-origin-on-mac-m1/)。Pearlite 有原生的 Mac App，也有 Windows 測試版。
 - **免費。** 不用買授權，原始碼公開。
 
 ![用 Pearlite 打開一張 XRD 圖，介面全是中文](docs/images/zh-TW/app.png)
@@ -79,16 +81,27 @@ XRD、XPS、差熱、折線、直條、雷達、文獻對比等等。
 
 ## 安裝
 
+### Mac
+
 1. 從 [Releases](../../releases/latest) 下載 `Pearlite.zip`，解壓縮後把 Pearlite 拖到「應用程式」。
 2. 打開它。第一次會被 macOS 擋下，因為這個 App 沒有經過蘋果公證。到「系統設定 › 隱私權與安全性」按「強制打開」。[蘋果的說明在這裡。](https://support.apple.com/zh-tw/102445)
 
-不用另外安裝任何東西，Python 和需要的套件都在 App 裡。
+### Windows（測試版）
 
-## 數據留在你的 Mac
+> Windows 版只在 GitHub 的 Windows 電腦上自動測試過，還沒有人在自己的電腦上實際用過。遇到問題請[回報](../../issues)。
 
-Pearlite 可以離線使用。圖都存在 `~/Library/Application Support/Pearlite`。
+1. 從 [Releases](../../releases/latest) 下載名稱有 `windows` 的壓縮檔，**整個解壓縮**到想放的位置。
+2. 打開資料夾裡的 `Pearlite.exe`。第一次會出現「Windows 已保護您的電腦」，因為這個程式沒有購買簽章。按「其他資訊」，再按「仍要執行」。
 
-只有一個例外，而且預設是關閉的：辨識截圖裡的表格時，可以不用 macOS 內建的文字辨識，改用自己的 AI 模型。這時截圖會傳送到你選擇的服務。
+和 Mac 版的差別：沒有選單列小工具，也不能換 App 圖示。截圖匯入用的是 Windows 內建的文字辨識，準確度比 Mac 版低，匯入前請核對數字。Windows 的語言要有 English，數字才讀得準。其他功能相同，圖庫檔案兩邊通用。
+
+兩個版本都不用另外安裝東西，Python 和需要的套件都在裡面。
+
+## 數據留在你的電腦
+
+Pearlite 可以離線使用。圖都存在自己的電腦：Mac 在 `~/Library/Application Support/Pearlite`，Windows 在 `%APPDATA%\Pearlite`。
+
+只有一個例外，而且預設是關閉的：辨識截圖裡的表格時，可以不用系統內建的文字辨識，改用自己的 AI 模型。這時截圖會傳送到你選擇的服務。
 
 ## 從原始碼建立
 
@@ -99,13 +112,15 @@ python3.14 -m venv .venv && .venv/bin/pip install -r requirements.txt
 zsh build.sh --install
 ```
 
-介面用 SwiftUI，圖由 matplotlib 繪製。
+Windows 版在 Windows 上執行 `windows\build.ps1`，需要 .NET SDK 和 Python 3。
+
+Mac 的介面用 SwiftUI，Windows 的介面用 WebView2，圖都由 matplotlib 繪製。
 
 ## 說明
 
 - 這是第一個版本。遇到問題請[回報](../../issues)。
 - 第一張動圖使用[公開數據](https://doi.org/10.5281/zenodo.3362837)（CC BY 4.0，經裁切和重畫），其他範例都是合成數據。
-- 目前只有 Mac 版，希望之後能補上 Windows 版。
+- Windows 版還在測試階段。
 - 期刊名稱只用來說明尺寸設定。投稿前請再核對最新的作者須知。
 - 這裡提到的軟體、儀器、期刊和 AI 服務名稱屬於各自的公司，Pearlite 和它們都沒有關係。
 
