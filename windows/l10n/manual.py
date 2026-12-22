@@ -14,13 +14,13 @@ import build_manual as mac  # noqa: E402
 
 KEYS = [("⌃⌘=", "Ctrl+Shift+="), ("⌃⌘-", "Ctrl+="), ("⇧↩", "Shift+Enter"), ("⇧Tab", "Shift+Tab"), ("↩", "Enter")]
 ZH = [("所有東西都在這台 Mac 上處理", "所有東西都在這台電腦上處理"), ("第一次使用要在「系統設定 › 隱私權與安全性 › 螢幕錄製」允許 Pearlite。", "也可以用 Win+Shift+S 截圖後按「貼上」。"),
-      ("macOS 的文字辨識，不用另外安裝，離線使用。第一次約需半分鐘準備", "Windows 的文字辨識，離線使用。辨識的語言和 Windows 的語言設定相同"),
+      ("macOS 的文字辨識，不用另外安裝，離線使用。第一次約需半分鐘準備", "Windows 的文字辨識，離線使用。中文欄名要 Windows 裝有中文，數字要裝有 English 才讀得準"),
       ("介面語言、App 圖示、介面風格、選單列、識圖的辨識方式", "介面語言、介面風格、識圖的辨識方式"),
       ("`~/Library/Application Support/Pearlite`，可以從「輔助說明 › 資料夾」打開", "`%APPDATA%\\Pearlite`，可以從左上角選單的「資料夾」打開"),
       ("用新的 Pearlite 取代「應用程式」裡的舊版，資料不受影響", "先關閉 Pearlite，再用新版的資料夾取代舊的，資料不受影響"),
       ("把 Pearlite 移到垃圾桶", "刪除 Pearlite 所在的資料夾"), ("使用這台 Mac 安裝的字體", "使用這台電腦安裝的字體")]
 EN = [("Everything runs on this Mac.", "Everything runs on this PC."), ("The first time, allow Pearlite in System Settings › Privacy & Security › Screen & System Audio Recording.", "You can also take a screenshot with Win+Shift+S and choose Paste."),
-      ("Text recognition in macOS. Nothing to install, works offline. The first use takes about half a minute to prepare", "Text recognition in Windows. Works offline and uses your Windows languages"),
+      ("Text recognition in macOS. Nothing to install, works offline. The first use takes about half a minute to prepare", "Text recognition in Windows. Works offline. Numbers are read best when English is one of your Windows languages"),
       ("interface language, app icon, interface style, menu bar and OCR", "interface language, interface style and OCR"),
       ("`~/Library/Application Support/Pearlite`. Open it from Help › Data Folder.", "`%APPDATA%\\Pearlite`. Open it from the menu at the top left › Data Folder."),
       ("replace the old Pearlite in Applications with the new one", "close Pearlite, then replace the old folder with the new one"),

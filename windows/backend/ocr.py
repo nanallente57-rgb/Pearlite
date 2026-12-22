@@ -89,10 +89,11 @@ def _rejoin(cells, H):
         for c in r[1:]:
             a, b = cur[2], c[1]
             joined = False
-            if b - a < 1.5 * H:
+            tail = c[3][0] in "(（" and cur[3][-1] not in ")）" or re.match(r"±|\+\s?\d", c[3])      # 單位、誤差值不會自己成一欄
+            if b - a < (3 if tail else 1.5) * H:
                 m = (a + b) / 2
                 others = [o for k, o in rows.items() if k != i]
-                joined = (c[3][0] in "±(（" or re.match(r"\+\s?\d", c[3]) or cur[3][-1] == "±" or any(x0 < m < x1 for o in others for _, x0, x1, _ in o)
+                joined = (tail or cur[3][-1] == "±" or any(x0 < m < x1 for o in others for _, x0, x1, _ in o)
                           or not any(x0 < cur[2] and x1 > cur[1] for o in others for _, x0, x1, _ in o)
                           or not any(x0 < c[2] and x1 > c[1] for o in others for _, x0, x1, _ in o))
             if joined:
@@ -358,6 +359,10 @@ def tidy(rows):
         t = re.sub(r"(?<=\d)\s*([.])\s*(?=\d)", r"\1", t)
         return re.sub(r"(?<=\d)\s*[±土士]\s*(?=\d)", " ± ", t)
     rows = [[fix(c) for c in r] for r in rows]
+    # 有些字體的小數點會讀成「-」：看到一定不是範圍的寫法（9-55e-8、-4-54、19-38 ± 7-14），整張表都照這樣改
+    sure = re.compile(r"-\d+-\d+|-?\d-\d+e[-+]?\d+|\d+-\d+ ± \d+[-.]\d+")
+    if sum(bool(sure.fullmatch(c)) for r in rows for c in r) >= 1:
+        rows = [[re.sub(r"(?<=\d)-(?=\d)", ".", c) if re.fullmatch(r"-?\d+-\d+(e[-+]?\d+)?( ± \d+[-.]\d+)?", c) else c for c in r] for r in rows]
     for k in range(len(rows[0])):
         body = [r[k] for r in rows[1:] if r[k]]
         plus = sum(bool(re.fullmatch(r"\d+(\.\d+)?\s*[±+]\s*\d+(\.\d+)?", c)) for c in body)
