@@ -119,13 +119,14 @@ def _table_only(cells):
                 break
             rows.pop(end)
     head = rows[0] if rows else []
-    if len(rows) > 1 and len(head) > 1 and sum(len(c[3]) == 1 for c in head) >= 0.6 * len(head):
+    if len(rows) > 2 and head and sum(len(c[3]) == 1 for c in head) >= 0.6 * len(head):
         at = [ord(c[3][0].upper()) - 65 - i for i, c in enumerate(head)]
         k = max(set(at), key=at.count)
-        if k >= 0 and at.count(k) >= max(2, 0.6 * len(at)) and max(len(r) for r in rows[1:]) >= len(head):
+        if k >= 0 and at.count(k) >= max(min(2, len(at)), 0.6 * len(at)) and max(len(r) for r in rows[1:]) >= len(head):
             left, body = head[0][1], rows[1:]
-            nums = [(i, r[0]) for i, r in enumerate(body) if r[0][3].isdigit() and r[0][2] < left]
-            off = [int(c[3]) - i for i, c in nums]
+            one = lambda t: re.sub(r"^[Il|]$", "1", t)  # noqa: E731
+            nums = [(i, r[0]) for i, r in enumerate(body) if one(r[0][3]).isdigit() and r[0][2] < left]
+            off = [int(one(c[3])) - i for i, c in nums]
             if off and off.count(max(set(off), key=off.count)) >= 0.6 * len(body):      # 兩樣都有才是 Excel（表頭本來就叫 x、y 的不動）
                 edge = min(left, max(n[2] for _, n in nums) + 1)
                 rows = [r for r in ([c for c in r if c[2] >= edge] for r in body) if r]
