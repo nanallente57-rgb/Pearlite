@@ -50,6 +50,7 @@ def table_from_words(words):
                 cells.append(cur)
                 cur = [i, x0, x1, t]
         cells.append(cur)
+    cells = _table_only(cells)
     # 欄：窄的格子先定位置；橫跨好幾欄的（合併的標題）不拿來定
     cols = []
     for _, x0, x1, _ in sorted(cells, key=lambda c: c[2] - c[1]):
@@ -66,10 +67,35 @@ def table_from_words(words):
     return tidy(out)
 
 
-# ── 內建：補讀漏掉的格子 ───────────────────────────────────────────────
-COPIES = 4
+def _table_only(cells):
+    """拿掉不是數據的：表格上下的標題、註解，還有 Excel 的欄名（A B C）和列號（1 2 3）。cells＝[第幾列, 左, 右, 文字]"""
+    def lines(cs):
+        by = {}
+        for c in cs:
+            by.setdefault(c[0], []).append(c)
+        return [by[k] for k in sorted(by)]
+    rows = lines(cells)
+    for end in (0, -1):                               # 只有一格、又很寬的一列＝標題或註解
+        while len(rows) > 2 and len(rows[end]) == 1 and sum(len(r) > 1 for r in rows) >= 2:
+            (_, x0, x1, _), rest = rows[end][0], [c for r in rows if len(r) > 1 for c in r]
+            if x1 - x0 < 0.45 * (max(c[2] for c in rest) - min(c[1] for c in rest)):
+                break
+            rows.pop(end)
+    head = rows[0] if rows else []
+    if len(rows) > 1 and len(head) > 1 and sum(len(c[3]) == 1 for c in head) >= 0.6 * len(head):
+        at = [ord(c[3][0].upper()) - 65 - i for i, c in enumerate(head)]
+        k = max(set(at), key=at.count)
+        if k >= 0 and at.count(k) >= max(2, 0.6 * len(at)) and max(len(r) for r in rows[1:]) >= len(head):
+            left, body = head[0][1], rows[1:]
+            nums = [(i, r[0]) for i, r in enumerate(body) if r[0][3].isdigit() and r[0][2] < left]
+            off = [int(c[3]) - i for i, c in nums]
+            if off and off.count(max(set(off), key=off.count)) >= 0.6 * len(body):      # 兩樣都有才是 Excel（表頭本來就叫 x、y 的不動）
+                edge = min(left, max(n[2] for _, n in nums) + 1)
+                rows = [r for r in ([c for c in r if c[2] >= edge] for r in body) if r]
+    return [c for r in rows for c in r]
 
 
+# ── 內建：逐格再讀一次 ────────────────────────────────────────────────
 def _ink(path):
     """每個像素和附近底色差多少（0～1；深色底也一樣）"""
     import numpy as np
@@ -127,11 +153,11 @@ def _cells(on, T):
     return out
 
 
-def _sheet(ink, cells, T, path, copies=COPIES, gap=22, line=84, size=34, anchor=""):
+def _sheet(ink, cells, T, path, copies, gap=22, line=84, size=34, anchor=""):
     """每一塊重複排成一行（白底黑字），太多就分成幾大欄"""
     import numpy as np
     from PIL import Image, ImageDraw, ImageFont
-    k, rows = size / T, 28
+    k, rows = size / T, 28 if len(cells) <= 160 else 80
     word = None
     if anchor:
         from matplotlib import font_manager
@@ -160,20 +186,29 @@ def _sheet(ink, cells, T, path, copies=COPIES, gap=22, line=84, size=34, anchor=
     return {"sheet": str(path), "cells": out}
 
 
-def missed(path, words, sheet, style=None):
-    """圖上有字、但沒有讀到的地方：每一塊重複排成一行，存成 sheet 再讀一次（單獨的短字 Windows 常當成雜點）"""
+ONE, MANY = {"copies": 1, "anchor": "Sample"}, {"copies": 4, "anchor": "Sample"}
+
+
+def cells(path, words, first, sheet, again=False):
+    """自己找出表格裡的每一格，排成一張乾淨的圖（sheet）再讀：單獨的短字 Windows 常當成雜點，兩旁放個字陪著就讀得到。
+    again：只排還沒讀到的格子，每一格重複幾遍"""
     ink = _ink(path)
     on = ink > 0.35
-    hs = sorted(w[4] for w in words if w[4] > 0)
-    T = max(6.0, hs[len(hs) // 2]) if hs else _height(on)
+    T = _height(on)
     if not T:
         return {}
     _lines_out(on, T)
     p = 0.25 * T
     for _, x, y, w, h in words:                       # 已經讀到的
         on[max(0, int(y - p)):int(y + h + p), max(0, int(x - p)):int(x + w + p)] = False
-    cells = _cells(on, T)[:160]
-    return _sheet(ink, cells, T, sheet, **(style or {})) if cells else {}
+    found = _cells(on, T)
+    if not found or len(found) > 400:
+        return {}
+    if not again:                                     # 格子要對得上整張讀到的字；對不上（翻拍、背景雜）就不用
+        inside = sum(any(x - T < wx + ww / 2 < x + w + T and y - p < wy + wh / 2 < y + h + p for x, y, w, h in found) for _, wx, wy, ww, wh in first)
+        if inside < 0.8 * len(first):
+            return {}
+    return _sheet(ink, found, T, sheet, **(MANY if again else ONE))
 
 
 def fill(words, cells, found):
@@ -189,13 +224,41 @@ def fill(words, cells, found):
             n = b - a + 1
             if n > 1 and len(t) % n == 0 and t == t[:len(t) // n] * n:      # 連在一起讀成一個字：A1A1A1
                 for j in range(n):
-                    got[a + j].append((x, t[:len(t) // n]))
+                    got[a + j].append((x, x + w, t[:len(t) // n]))
             else:
-                got[a].append((x, t))
-        said = ["".join(t for _, t in sorted(g)) for g in got if g]
+                got[a].append((x, x + w, t))
+        said = [_join(sorted(g)) for g in got if g]
         if said:
-            out.append([max(said, key=lambda s: (said.count(s), -len(s))), *c["at"]])
+            t, (_, _, w, h) = _tidy(max(said, key=lambda s: (said.count(s), -len(s)))), c["at"]
+            out.append(["1" if w < 0.5 * h and re.fullmatch(r"[lIi1|\s]{2,}|[l|]", t) else t, *c["at"]])      # 一個字寬的格子讀成「lill」，其實是 1
     return out
+
+
+def _join(parts):
+    """同一格的幾個字接起來，原本有空格的地方留空格（每一格排成 34 像素高）"""
+    out, end = "", None
+    for x0, x1, t in parts:
+        out += (" " if end is not None and x0 - end > 5 else "") + t
+        end = x1
+    return out
+
+
+def _tidy(t):
+    """Windows 固定會認錯的寫法；數字只在改完確定是數字時才改"""
+    t = re.sub(r"\(\s*[oO0º'’°]\s*[cC]\s*\)", "(°C)", re.sub(r"\(\s*[oO0º]\s*\)", "(°)", t))
+    t = re.sub(r"^2[9e6]\s*\(°\)$", "2θ (°)", t)
+    t = re.sub(r"(?<![\d.])(\d+)0/0(?!\d)", r"\1%", t)    # 1% → 10/0
+    t = re.sub(r"(?<=\d)\s*[—–]\s*(?=\d)", "–", {"yl": "y1", "Yl": "y1", "xl": "x1"}.get(t, t))
+    if re.search(r"\d", t) and "." in t and re.fullmatch(r"[-−–+]?[\deEoOlI.\s]+", t):
+        n = re.sub(r"[eEoO]", "0", re.sub(r"[lI]", "1", re.sub(r"\s", "", t)))
+        if not re.fullmatch(r"[-−–+]?\d*\.?\d+([eE]\d+)?", t) and re.fullmatch(r"[-−–+]?\d+\.\d+", n):
+            return n
+    return t
+
+
+def merge(words, first):
+    """逐格讀到的為準；格子以外的字用整張讀到的補上"""
+    return words + [w for w in first if not any(x - 3 < w[1] + w[3] / 2 < x + a + 3 and y - 3 < w[2] + w[4] / 2 < y + b + 3 for _, x, y, a, b in words)]
 
 
 _NUM = re.compile(r"[-+−–]?\d+(?:\.\d+)?(?:\s*±\s*\d+(?:\.\d+)?)?%?")

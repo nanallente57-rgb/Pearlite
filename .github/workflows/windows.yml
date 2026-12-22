@@ -40,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [ocr-en-US, ocr-zh-TW]
+        part: [engine, backend, templates-zh-Hant, templates-zh-Hans, templates-en, ui-zh-Hant, ui-zh-Hans, ui-en, ocr-en-US, ocr-zh-TW]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v6

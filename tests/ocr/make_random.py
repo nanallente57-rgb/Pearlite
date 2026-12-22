@@ -13,6 +13,9 @@ for f in out.glob("*.png"):
     f.unlink()
 B = "/System/Library/Fonts/Supplemental/"
 mc.F.update({"verdana": B + "Verdana.ttf", "georgia": B + "Georgia.ttf", "tahoma": B + "Tahoma.ttf", "trebuchet": B + "Trebuchet MS.ttf", "courier": B + "Courier New.ttf"})
+if sys.platform == "win32":
+    W = "C:/Windows/Fonts/"
+    mc.F.update({"verdana": W + "verdana.ttf", "georgia": W + "georgia.ttf", "tahoma": W + "tahoma.ttf", "trebuchet": W + "trebuc.ttf", "courier": W + "cour.ttf"})
 mc.F = {k: v for k, v in mc.F.items() if Path(v).exists()}
 EN = ["Temperature (K)", "Pressure (MPa)", "Strain (%)", "Stress (MPa)", "Time (min)", "pH", "Current (mA)", "Voltage (V)", "Capacity (mAh/g)", "Efficiency (%)",
       "Grain size (μm)", "Hardness (HV)", "Wavelength (nm)", "Absorbance", "Rate (C)", "Cycle", "Thickness (nm)", "Yield (%)", "Ni (wt%)", "Al (at%)"]

@@ -187,7 +187,7 @@
       k.width = 520; k.height = 190; x.fillStyle = '#fff'; x.fillRect(0, 0, 520, 190); x.fillStyle = '#000'; x.font = '20px Arial';
       rows.forEach((r, i) => r.forEach((t, j) => x.fillText(t, 24 + j * 170, 36 + i * 42)));
       const r = await c.recognize(await l.upload(await new Promise(f => k.toBlob(f, 'image/png')), 'table.png'));
-      ok(r, S.toast && S.toast.text); const got = [r.columns, ...r.rows]; ok(JSON.stringify(got) === JSON.stringify(rows), JSON.stringify(got));
+      ok(r, S.toast && S.toast.text); const got = r.rows; ok(JSON.stringify(got) === JSON.stringify(rows), JSON.stringify(got));
     });
   }
   console.error = err0;

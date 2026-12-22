@@ -57,11 +57,11 @@ foreach ($part in $Parts | Where-Object { $_ -match '^(ui|templates)-' }) {
     foreach ($d in 'Library', 'Projects', 'images') { Copy-Item (Join-Path $env:PEARLITE_DATA $d) (Join-Path $o "saved\$d") -Recurse -ErrorAction SilentlyContinue }      # 存下來的圖：拿回 Mac 上確認兩邊通用
     Copy-Item (Join-Path $env:PEARLITE_CACHE 'log.txt'), (Join-Path $env:PEARLITE_CACHE 'host.txt') $o -ErrorAction SilentlyContinue
 }
-# 4. 內建識圖：29 張考題，整理成表格後和標準答案逐格比
-foreach ($part in $Parts | Where-Object { $_ -like 'ocr-*' }) {
-    $o = Join-Path $Out $part; $q = Join-Path $Work 'cases'
+# 4. 內建識圖：29 張固定考題＋40 張隨機考題，整理成表格後和標準答案逐格比
+foreach ($part in $Parts | Where-Object { $_ -like 'ocr-*' }) { foreach ($set in 'cases', 'random') {
+    $o = Join-Path $Out "$part\$set"; $q = Join-Path $Work $set
     New-Item $o -ItemType Directory -Force | Out-Null
-    & $Py -X utf8 (Join-Path $Root 'tests\ocr\make_cases.py') $q
+    if ($set -eq 'cases') { & $Py -X utf8 (Join-Path $Root 'tests\ocr\make_cases.py') $q } else { & $Py -X utf8 -c "import sys, runpy; sys.path.insert(0, sys.argv[1]); p = sys.argv[1] + '/make_random.py'; sys.argv = [p, *sys.argv[2:]]; runpy.run_path(p, run_name='__main__')" (Join-Path $Root 'tests\ocr') $q 7 40 }
     $env:PEARLITE_TEST_DATA = Join-Path $Work 'files.json'; $env:PEARLITE_OCR_LANG = $part.Substring(4)
     [IO.File]::WriteAllText($env:PEARLITE_TEST_DATA, (ConvertTo-Json @((Get-ChildItem $q -Filter *.png).FullName)))
     $p = Start-Process (Join-Path $App 'Pearlite.exe') @('--test', ('"' + (Join-Path $PSScriptRoot 'ocr_test.js') + '"'), ('"' + $o + '"')) -PassThru
@@ -70,7 +70,7 @@ foreach ($part in $Parts | Where-Object { $_ -like 'ocr-*' }) {
     & $Py -X utf8 (Join-Path $PSScriptRoot 'ocr_score.py') $App $q (Join-Path $o 'data.json') 2>&1 | Tee-Object (Join-Path $o 'score.txt')
     if ($LASTEXITCODE) { $Failed += "$part score" }
     Copy-Item (Join-Path $env:PEARLITE_CACHE 'host.txt') $o -ErrorAction SilentlyContinue
-}
+} }
 Start-Sleep 3
 if (Get-Process python -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $Py }) { $Failed += 'python left running' }
 if ($Failed) { Write-Host "FAILED: $($Failed -join '; ')"; Set-Content (Join-Path $Out 'FAILED.txt') ($Failed -join "`n"); exit 1 }

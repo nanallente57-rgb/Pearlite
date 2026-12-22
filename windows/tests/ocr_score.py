@@ -1,4 +1,4 @@
-"""內建識圖打分數：ocr_score.py <App 或原始碼資料夾> <考題資料夾> <data.json>；印出只讀一次和補讀之後的成績"""
+"""內建識圖打分數：ocr_score.py <App 或原始碼資料夾> <考題資料夾> <data.json>；印出只讀整張和 App 實際用的（逐格再讀）成績"""
 import contextlib
 import io
 import json
@@ -15,7 +15,7 @@ import ocr  # noqa: E402
 
 d = json.loads(data.read_text(encoding="utf-8"))
 print("辨識語言", d[0]["language"])
-for name, k in (("只讀一次", "first"), ("補讀之後", "words")):
+for name, k in (("只讀整張", "first"), ("逐格再讀", "words")):
     f = cases / f"{k}.json"
     f.write_text(json.dumps([{"file": r["file"], "rows": ocr.table_from_words(r[k]), "t": r["t"]} for r in d], ensure_ascii=False), encoding="utf-8")
     sys.argv = ["score.py", str(app), str(cases), str(f)]

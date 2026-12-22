@@ -423,6 +423,17 @@ export async function readTable(q) {
 export const canUseTable = () => !!S.doc && !S.project && !S.page && spec() && !spec().figures;
 /** 選單、快捷鍵、拖進來的檔案：交給設定面板裡的第一張表格 */
 export function sendTable(action, path) { if (canUseTable()) { S.showPanel = true; S.tableCommand = { action, path, id: Math.random() }; emit(); } }
+/// 內建識圖：整張先讀一次，再把每一格挑出來逐格讀（單獨的短字 Windows 常漏掉），還是沒讀到的重複幾遍再試
+export async function readWords(path) {
+  const a = await host('ocr', { path }), first = a.words;
+  let words = [];
+  for (const again of [false, true]) {
+    const m = await api('ocr_cells', { path, words, first, again });
+    if (!m.sheet) { if (again) break; return { words: first, first, language: a.language }; }
+    words = (await api('ocr_fill', { words, cells: m.cells, found: (await host('ocr', { path: m.sheet })).words })).words;
+  }
+  return { words: (await api('ocr_merge', { words, first })).words, first, language: a.language };
+}
 export async function recognize(path) {
   S.ocrBusy = true; S.ocrSlow = false; emit();
   try {
@@ -430,9 +441,7 @@ export async function recognize(path) {
     if (setting('ocrSource', 'builtin') === 'api') r = await api('ocr_model', { path });
     else {
       if (!hosted && !(window.devHost && window.devHost.ocr)) throw new Fail(T('內建識圖只能在 Windows 上使用'));
-      let { words } = await host('ocr', { path });
-      const m = await api('ocr_missed', { path, words });                            // Windows 常漏掉單獨的短字（1、A2）：挑出來重複排成一行，再讀一次
-      if (m.sheet) words = (await api('ocr_fill', { words, cells: m.cells, found: (await host('ocr', { path: m.sheet })).words })).words;
+      const { words } = await readWords(path);
       r = await api('ocr_words', { words });
     }
     return { columns: r.columns, rows: r.rows };
