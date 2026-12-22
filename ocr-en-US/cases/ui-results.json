@@ -1,0 +1,180 @@
+{
+ "done": true,
+ "errors": [],
+ "results": [
+  [
+   "big_scale.png",
+   true,
+   "27 → 24",
+   718
+  ],
+  [
+   "empty.png",
+   true,
+   "11 → 17",
+   250
+  ],
+  [
+   "errors_dark.png",
+   true,
+   "34 → 15",
+   321
+  ],
+  [
+   "errors_grid.png",
+   true,
+   "34 → 15",
+   252
+  ],
+  [
+   "errors.png",
+   true,
+   "33 → 15",
+   281
+  ],
+  [
+   "excel_1x.png",
+   true,
+   "31 → 33",
+   446
+  ],
+  [
+   "excel_dark.png",
+   true,
+   "37 → 34",
+   321
+  ],
+  [
+   "excel_empty.png",
+   true,
+   "19 → 26",
+   186
+  ],
+  [
+   "excel.png",
+   true,
+   "36 → 34",
+   343
+  ],
+  [
+   "grid.png",
+   true,
+   "28 → 24",
+   205
+  ],
+  [
+   "helvetica_small.png",
+   true,
+   "28 → 24",
+   193
+  ],
+  [
+   "long_numbers.png",
+   true,
+   "16 → 19",
+   267
+  ],
+  [
+   "long.png",
+   true,
+   "76 → 72",
+   438
+  ],
+  [
+   "mixed.png",
+   true,
+   "23 → 20",
+   439
+  ],
+  [
+   "negative_plain.png",
+   true,
+   "15 → 20",
+   252
+  ],
+  [
+   "negative.png",
+   true,
+   "15 → 20",
+   233
+  ],
+  [
+   "no_header.png",
+   true,
+   "12 → 12",
+   222
+  ],
+  [
+   "single_digits.png",
+   true,
+   "3 → 12",
+   195
+  ],
+  [
+   "three_line.png",
+   true,
+   "35 → 25",
+   282
+  ],
+  [
+   "tiny_1x.png",
+   true,
+   "24 → 24",
+   278
+  ],
+  [
+   "two_col_digits.png",
+   true,
+   "0 → 12",
+   187
+  ],
+  [
+   "two_col_plain.png",
+   true,
+   "2 → 12",
+   177
+  ],
+  [
+   "wide.png",
+   true,
+   "100 → 95",
+   611
+  ],
+  [
+   "xrd.png",
+   true,
+   "16 → 15",
+   212
+  ],
+  [
+   "zebra.png",
+   true,
+   "20 → 15",
+   298
+  ],
+  [
+   "zh_dark.png",
+   true,
+   "10 → 12",
+   447
+  ],
+  [
+   "zh_hans.png",
+   true,
+   "11 → 13",
+   459
+  ],
+  [
+   "zh_hant.png",
+   true,
+   "10 → 12",
+   345
+  ],
+  [
+   "zh_mixed.png",
+   true,
+   "12 → 12",
+   287
+  ]
+ ]
+}

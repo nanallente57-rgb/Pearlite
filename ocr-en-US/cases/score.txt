@@ -1,0 +1,35 @@
+辨識語言 en-US
+── 只讀整張 ──
+整張全對 3/29，格子 507/666（76.1%）
+── App 實際用的 ──
+big_scale.png         ✓ 24/24  0.72s  
+empty.png             ✓ 20/20  0.25s  
+errors_dark.png       ✓ 25/25  0.32s  
+errors_grid.png       ✓ 25/25  0.25s  
+errors.png            ✗ 24/25  0.28s [(2, 0, '1%-Doped', 'IVO-Doped')] 
+excel_1x.png          ✓ 24/24  0.45s  
+excel_dark.png        ✓ 24/24  0.32s  
+excel_empty.png       ✓ 20/20  0.19s  
+excel.png             ✓ 24/24  0.34s  
+grid.png              ✓ 24/24  0.20s  
+helvetica_small.png   ✓ 24/24  0.19s  
+long_numbers.png      ✓ 12/12  0.27s  
+long.png              ✓ 72/72  0.44s  
+mixed.png             ✗ 19/20  0.44s [(1, 0, 'HEA-1', 'HEA-I')] 
+negative_plain.png    ✗ 19/20  0.25s [(0, 2, 'y2', 'Y2')] 
+negative.png          ✗ 19/20  0.23s [(0, 2, 'y2', 'Y2')] 
+no_header.png         ✓ 12/12  0.22s  
+single_digits.png     ✓ 12/12  0.20s  
+three_line.png        ✓ 24/24  0.28s  
+tiny_1x.png           ✓ 24/24  0.28s  
+two_col_digits.png    ✗ 11/12  0.19s [(0, 1, 'y', 'Y')] 
+two_col_plain.png     ✗ 11/12  0.18s [(0, 1, 'y', 'Y')] 
+wide.png              ✓ 77/77  0.61s  
+xrd.png               ✓ 15/15  0.21s  
+zebra.png             ✓ 15/15  0.30s  
+zh_dark.png           ✗ 0/16  0.45s [(0, 0, '樣品', '(HV)'), (0, 1, '硬度 (HV)', '(MPa)'), (0, 2, '抗拉強度 (MPa)', '(%)'), (0, 3, '延伸率 (%)', None), (1, 0, '鑄態', '312')] 形狀 4×3，應該 4×4
+zh_hans.png           ✗ 0/16  0.46s [(0, 0, '成分', '(K)'), (0, 1, '温度 (K)', "EIGfl'äJ h"), (0, 2, '时间 (h)', ''), (0, 3, '晶粒尺寸 (μm)', '(μm)'), (1, 0, '合金一', '1173')] 
+zh_hant.png           ✗ 0/16  0.34s [(0, 0, '樣品', '(HV)'), (0, 1, '硬度 (HV)', '(MPa)'), (0, 2, '抗拉強度 (MPa)', '(%)'), (0, 3, '延伸率 (%)', None), (1, 0, '鑄態', '312')] 形狀 4×3，應該 4×4
+zh_mixed.png          ✗ 7/12  0.29s [(0, 0, '材料', 'MFI'), (0, 1, '導熱係數 (W/mK)', '(W/mK)'), (0, 2, '比熱 (J/gK)', 'tbNk (J/gK)'), (1, 0, 'Al2O3 陶瓷', 'Al2O3'), (3, 0, '不鏽鋼 304', '304')] 
+整張全對 19/29，格子 607/666（91.1%）
+
