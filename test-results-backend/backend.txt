@@ -1,0 +1,8 @@
+✓ 第一次打開拿到通行碼 
+✓ 沒有通行碼就拒絕 
+✓ 金鑰加密後才存 
+✓ 移到資源回收筒 
+✓ 文字位置排成表格 [['T (K)', 'Value'], ['300', '8.95'], ['400', '12.13']]
+✓ 執行範本程式 {'ok': True, 'file': 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\Pearlite 測試 b60dae\\d2\\資料\\Exports\\palettes.png'}
+
+✓ 外殼關掉後跟著結束 

@@ -1,0 +1,24 @@
+C:\下載 測試\Pearlite\figkit.py:707: UserWarning: There are no gridspecs with layoutgrids. Possibly did not call parent GridSpec with the "figure" keyword
+  fig.savefig(p, dpi=preview_dpi)
+C:\下載 測試\Pearlite\figkit.py:703: UserWarning: There are no gridspecs with layoutgrids. Possibly did not call parent GridSpec with the "figure" keyword
+  fig.savefig(buf, format="png", dpi=dpi)
+C:\下載 測試\Pearlite\figkit.py:709: UserWarning: There are no gridspecs with layoutgrids. Possibly did not call parent GridSpec with the "figure" keyword
+  fig.savefig(p)
+C:\下載 測試\Pearlite\figkit.py:707: UserWarning: There are no gridspecs with layoutgrids. Possibly did not call parent GridSpec with the "figure" keyword
+  fig.savefig(p, dpi=preview_dpi)
+C:\下載 測試\Pearlite\figkit.py:703: UserWarning: There are no gridspecs with layoutgrids. Possibly did not call parent GridSpec with the "figure" keyword
+  fig.savefig(buf, format="png", dpi=dpi)
+C:\下載 測試\Pearlite\figkit.py:709: UserWarning: There are no gridspecs with layoutgrids. Possibly did not call parent GridSpec with the "figure" keyword
+  fig.savefig(p)
+匯入 a.xlsx ['0', '1', '2'] 4
+匯入 a.csv ['0', '1', '2'] 4
+匯入 b.xy ['0', '1'] 3
+已輸出 bar（82 × 59 mm）：bar.pdf、bar.png、bar.tiff、bar.svg
+匯出 bar ['.pdf 24K', '.png 27K', '.tiff 198K', '.svg 18K']
+已輸出 photo（82 × 55 mm）：photo.pdf、photo.png、photo.tiff、photo.svg
+匯出 photo ['.pdf 1974K', '.png 553K', '.tiff 3526K', '.svg 3024K']
+已輸出 multi（178 × 122 mm）：multi.pdf、multi.png、multi.tiff、multi.svg
+匯出 multi ['.pdf 108K', '.png 263K', '.tiff 805K', '.svg 285K']
+已輸出 surface（82 × 70 mm）：surface.pdf、surface.png、surface.tiff、surface.svg
+匯出 surface ['.pdf 78K', '.png 298K', '.tiff 881K', '.svg 349K']
+照片資訊 {'w': 1536, 'h': 1094, 'nm': 9.765625, 'source': 'FEI／Thermo 資訊', 'scan_h': 1024, 'content': [0, 0, 1536, 1024], 'overlay': None, 'mag_name': None, 'mag': None, 'path': 'C:\\下載 測試\\Pearlite\\data\\14_sem_fei.tif'}
