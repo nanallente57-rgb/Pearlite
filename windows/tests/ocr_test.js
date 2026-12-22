@@ -5,10 +5,13 @@
   for (const path of window.uiTestData) {
     const t = Date.now(), file = path.split(/[\\/]/).pop();
     try {
-      const a = await l.host('ocr', { path }), m = await l.api('ocr_missed', { path, words: a.words }), b = m.sheet ? await l.host('ocr', { path: m.sheet }) : { words: [] };
-      const { words } = m.sheet ? await l.api('ocr_fill', { words: a.words, cells: m.cells, found: b.words }) : a;
-      T.data.push({ file, words, first: a.words, cells: m.cells || [], second: b.words, language: a.language, t: (Date.now() - t) / 1000 });
-      T.results.push([file, true, a.words.length + ' + ' + (words.length - a.words.length), Date.now() - t]);
+      const a = await l.host('ocr', { path }), lab = {};
+      for (const [k, style] of Object.entries({ A: {}, B: { copies: 8 }, C: { copies: 8, gap: 14, line: 60 }, D: { anchor: 'Sample' }, E: { copies: 6, size: 48, line: 110, gap: 30 }, F: { copies: 1, anchor: 'Sample' }, G: { size: 24, line: 60, gap: 16 } })) {
+        const m = await l.api('ocr_missed', { path, words: [], style });
+        lab[k] = { cells: m.cells, found: m.sheet ? (await l.host('ocr', { path: m.sheet })).words : [] };
+      }
+      T.data.push({ file, first: a.words, words: a.words, lab, language: a.language, t: (Date.now() - t) / 1000 });
+      T.results.push([file, true, '', Date.now() - t]);
     } catch (e) { T.results.push([file, false, e.message, Date.now() - t]); }
   }
   T.done = true;

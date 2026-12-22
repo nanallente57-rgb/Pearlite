@@ -95,63 +95,97 @@ def _runs(on, gap):
     return out
 
 
-def missed(path, words, sheet):
-    """圖上有字、但沒有讀到的地方：每一塊重複排成一行，存成 sheet 再讀一次（單獨的短字 Windows 常當成雜點）"""
-    import numpy as np
-    from PIL import Image
-    hs = sorted(w[4] for w in words if w[4] > 0)
-    if not hs:
-        return {}
-    ink = _ink(path)
-    on = ink > 0.35
-    T = max(6.0, hs[len(hs) // 2])                    # 字高
-    for m, L in ((on, 4 * T), (on.T, 2.5 * T)):       # 表格線：很長的橫線、直線
+def _lines_out(on, T):
+    """拿掉表格線：很長的橫線、直線"""
+    for m, L in ((on, 4 * T), (on.T, 2.5 * T)):
         for k in (m.sum(1) > L).nonzero()[0]:
             for a, b in _runs(m[k], 1):
                 if b - a > L:
                     m[k, a:b] = False
-    p = 0.25 * T
-    for _, x, y, w, h in words:                       # 已經讀到的
-        on[max(0, int(y - p)):int(y + h + p), max(0, int(x - p)):int(x + w + p)] = False
-    cells = []
+
+
+def _height(on):
+    """字高：先拿掉跨過半張圖的線，再看一行一行的高度"""
+    on = on.copy()
+    on[on.mean(1) > 0.5] = False
+    on[:, on.mean(0) > 0.5] = False
+    hs = sorted(b - a for a, b in _runs(on.any(1), 1) if b - a >= 6)
+    return max(6.0, float(hs[len(hs) // 2])) if hs else 0
+
+
+def _cells(on, T):
+    """剩下的字分成一塊一塊：[左, 上, 寬, 高]"""
+    out = []
     for y0, y1 in _runs(on.any(1), 1):
         if y1 - y0 < 0.4 * T:
             continue
         for x0, x1 in _runs(on[y0:y1].any(0), int(0.7 * T)):
             ys = on[y0:y1, x0:x1].any(1).nonzero()[0]
             a, b = y0 + int(ys[0]), y0 + int(ys[-1]) + 1
-            if 0.45 * T <= b - a <= 2.2 * T and 0.08 * T <= x1 - x0 <= 14 * T:
-                cells.append([x0, a, x1 - x0, b - a])
-    cells = cells[:160]
-    if not cells:
-        return {}
-    line, k = 84, 34 / T                              # 排成統一大小；每一塊一行，太多就分成幾大欄
-    rows, block = 28, (int(max(c[2] for c in cells) * k) + 40) * COPIES + 160
-    page = np.zeros((min(rows, len(cells)) * line + 40, block * (-(-len(cells) // rows))), np.float32)
+            if 0.45 * T <= b - a <= 2.2 * T and 0.08 * T <= x1 - x0:
+                out.append([x0, a, x1 - x0, b - a])
+    return out
+
+
+def _sheet(ink, cells, T, path, copies=COPIES, gap=22, line=84, size=34, anchor=""):
+    """每一塊重複排成一行（白底黑字），太多就分成幾大欄"""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+    k, rows = size / T, 28
+    word = None
+    if anchor:
+        from matplotlib import font_manager
+        f = ImageFont.truetype(font_manager.findfont("DejaVu Sans"), int(size * 1.25))
+        x0, y0, x1, y1 = f.getbbox(anchor)
+        im = Image.new("L", (x1 - x0, y1 - y0))
+        ImageDraw.Draw(im).text((-x0, -y0), anchor, 255, f)
+        word = np.asarray(im, np.float32) / 255
+    lead = word.shape[1] + gap if word is not None else 0
+    block = int((max(c[2] for c in cells) * k + gap + 12) * copies + 2 * lead + 120)
+    page = np.zeros((min(rows, len(cells)) * line + 60, block * (-(-len(cells) // rows))), np.float32)
     out, q = [], max(1, int(0.12 * T))
     for i, (x, y, w, h) in enumerate(cells):
         part = ink[max(0, y - q):y + h + q, max(0, x - q):x + w + q]
         im = Image.fromarray((np.clip(part, 0, 1) * 255).astype(np.uint8))
         t = np.asarray(im.resize((max(1, round(part.shape[1] * k)), max(1, round(part.shape[0] * k))), Image.LANCZOS), np.float32) / 255
-        ox, oy, step = (i // rows) * block + 40, (i % rows) * line + 20, t.shape[1] + 22
+        ox, oy, step = (i // rows) * block + 40 + lead, (i % rows) * line + 20, t.shape[1] + gap
         t = t[:page.shape[0] - oy]
-        for c in range(COPIES):
+        for c in range(copies):
             page[oy:oy + t.shape[0], ox + c * step:ox + c * step + t.shape[1]] = t
-        out.append({"at": [x, y, w, h], "x": ox, "y": oy, "step": step, "h": t.shape[0]})
-    Image.fromarray((255 - page * 255).astype(np.uint8)).save(sheet)
-    return {"sheet": str(sheet), "cells": out}
+        if word is not None:
+            for x2 in (ox - lead, ox + copies * step):
+                page[oy + 4:oy + 4 + word.shape[0], x2:x2 + word.shape[1]] = word[:page.shape[0] - oy - 4]
+        out.append({"at": [x, y, w, h], "x": ox, "y": oy, "step": step, "h": t.shape[0], "n": copies})
+    Image.fromarray((255 - page * 255).astype(np.uint8)).save(path)
+    return {"sheet": str(path), "cells": out}
+
+
+def missed(path, words, sheet, style=None):
+    """圖上有字、但沒有讀到的地方：每一塊重複排成一行，存成 sheet 再讀一次（單獨的短字 Windows 常當成雜點）"""
+    ink = _ink(path)
+    on = ink > 0.35
+    hs = sorted(w[4] for w in words if w[4] > 0)
+    T = max(6.0, hs[len(hs) // 2]) if hs else _height(on)
+    if not T:
+        return {}
+    _lines_out(on, T)
+    p = 0.25 * T
+    for _, x, y, w, h in words:                       # 已經讀到的
+        on[max(0, int(y - p)):int(y + h + p), max(0, int(x - p)):int(x + w + p)] = False
+    cells = _cells(on, T)[:160]
+    return _sheet(ink, cells, T, sheet, **(style or {})) if cells else {}
 
 
 def fill(words, cells, found):
     """把第二次讀到的放回原來的位置：同一塊讀了幾遍，取最多次的"""
     out = list(words)
     for c in cells:
-        got = [[] for _ in range(COPIES)]
+        n0, got = c["n"], [[] for _ in range(c["n"])]
         for t, x, y, w, h in found:
-            if not (c["y"] - 12 < y + h / 2 < c["y"] + c["h"] + 12 and c["x"] - 20 < x + w / 2 < c["x"] + c["step"] * COPIES):
+            if not (c["y"] - 12 < y + h / 2 < c["y"] + c["h"] + 12 and c["x"] - 20 < x + w / 2 < c["x"] + c["step"] * n0 - 8):
                 continue
-            a = min(COPIES - 1, max(0, int((x - c["x"] + 8) // c["step"])))
-            b = min(COPIES - 1, max(a, int((x + w - c["x"] - 8) // c["step"])))
+            a = min(n0 - 1, max(0, int((x - c["x"] + 8) // c["step"])))
+            b = min(n0 - 1, max(a, int((x + w - c["x"] - 8) // c["step"])))
             n = b - a + 1
             if n > 1 and len(t) % n == 0 and t == t[:len(t) // n] * n:      # 連在一起讀成一個字：A1A1A1
                 for j in range(n):
