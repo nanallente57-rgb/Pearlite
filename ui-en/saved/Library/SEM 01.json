@@ -1,0 +1,24 @@
+{
+  "id": "4249867F-1A07-47DD-B772-ECDD2770F847",
+  "mode": "default",
+  "name": "SEM 01",
+  "options": {
+    "aspect_ratio": "orig",
+    "font": 7,
+    "journal": "acs",
+    "photo": "images/9A963648-SEM 01.png",
+    "ref_mm": 127,
+    "sb_box": false,
+    "sb_color": "auto",
+    "sb_label": true,
+    "sb_pos": "lower right",
+    "sb_style": "classic",
+    "scale_src": "meta",
+    "scalebar": false,
+    "source": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\Pearlite 測試 586b27\\快取 ui-en\\uploads\\4a2914bf\\SEM 01.png",
+    "source_mtime": 1797936906.0669944,
+    "width": "single"
+  },
+  "tables": {},
+  "template": "photo"
+}

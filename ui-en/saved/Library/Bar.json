@@ -1,0 +1,109 @@
+{
+  "id": "2E8300CA-EB0E-4D23-928C-E885E4EE113B",
+  "mode": "mean",
+  "name": "Bar",
+  "options": {
+    "aspect": 0.72,
+    "bar_colors": "Blues",
+    "err_kind": "sd",
+    "font": 7,
+    "hatch": false,
+    "journal": "acs",
+    "legend": "upper left",
+    "palette": "okabe",
+    "points": true,
+    "width": "single",
+    "xlabel": "",
+    "ylabel": "Hardness (GPa)",
+    "ylim": [
+      0,
+      12
+    ]
+  },
+  "tables": {
+    "mean:data": {
+      "columns": [
+        "material",
+        "condition",
+        "value",
+        "error"
+      ],
+      "rows": [
+        [
+          "Hardness",
+          "Pristine",
+          "8.175",
+          "0.386"
+        ],
+        [
+          "Hardness",
+          "1%-Doped",
+          "9.037",
+          "0.104"
+        ],
+        [
+          "Hardness",
+          "3%-Doped",
+          "10.487",
+          "0.125"
+        ],
+        [
+          "Hardness",
+          "5%-Doped",
+          "9.403",
+          "0.351"
+        ]
+      ]
+    },
+    "raw:data": {
+      "columns": [
+        "material",
+        "condition",
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ],
+      "rows": [
+        [
+          "Hardness",
+          "Pristine",
+          "7.962",
+          "8.272",
+          "7.631",
+          "8.619",
+          "8.391"
+        ],
+        [
+          "Hardness",
+          "1%-Doped",
+          "8.983",
+          "8.975",
+          "9.222",
+          "8.993",
+          "9.01"
+        ],
+        [
+          "Hardness",
+          "3%-Doped",
+          "10.652",
+          "10.58",
+          "10.378",
+          "10.37",
+          "10.456"
+        ],
+        [
+          "Hardness",
+          "5%-Doped",
+          "9.293",
+          "9.398",
+          "9.874",
+          "9.535",
+          "8.913"
+        ]
+      ]
+    }
+  },
+  "template": "bar"
+}

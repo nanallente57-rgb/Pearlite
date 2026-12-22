@@ -1,0 +1,51 @@
+{
+  "id": "03CED06B-3EB7-4F46-AB8E-1847274965DC",
+  "mode": "default",
+  "name": "Photo",
+  "options": {
+    "aspect_ratio": "orig",
+    "font": 7,
+    "journal": "acs",
+    "marks": [
+      {
+        "p": [
+          0.2,
+          0.19999,
+          0.45,
+          0.434
+        ],
+        "r": "photo",
+        "t": "box"
+      },
+      {
+        "p": [
+          0.6,
+          0.49999,
+          0.75,
+          0.29999
+        ],
+        "s": "Al2O3",
+        "t": "arrow"
+      },
+      {
+        "p": [
+          0.3,
+          0.69998
+        ],
+        "t": "point"
+      }
+    ],
+    "photo": "data/14_sem_fei.tif",
+    "ref_mm": 127,
+    "sb_box": false,
+    "sb_color": "auto",
+    "sb_label": true,
+    "sb_pos": "lower left",
+    "sb_style": "classic",
+    "scale_src": "meta",
+    "scalebar": true,
+    "width": "single"
+  },
+  "tables": {},
+  "template": "photo"
+}
