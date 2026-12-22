@@ -21,7 +21,7 @@
   const step = async (name, f) => { const t = Date.now(); try { const note = await f(); ok(!$('.crash'), '畫面壞掉：' + ($('.crash') || {}).textContent); T.results.push([name, true, note || '', Date.now() - t]); } catch (e) { T.results.push([name, false, e.message, Date.now() - t]); $$('.hud').length && window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); } };
   const shot = async name => { T.shot = name; await until(() => T.shot === null, window.uiTestShots ? 20000 : 1, '截圖').catch(() => { T.shot = null; }); };
 
-  await until(() => S.ready, 180000, '啟動');
+  await until(() => S.ready, 90000, '啟動').catch(e => { throw new Error(e.message + ' ' + S.bootError + ' ' + document.body.innerText.slice(0, 400)); });
   ok(!S.docs.length && !S.projects.length, '要在全新的資料夾上跑');
 
   const part = window.uiTestPart;                      // templates＝只測每種範本；ui＝其他操作；沒指定＝全部

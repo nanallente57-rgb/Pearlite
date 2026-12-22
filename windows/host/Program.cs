@@ -117,10 +117,13 @@ class MainWindow : Form {
         c.DocumentTitleChanged += (s, e) => Text = c.DocumentTitle;
         c.ProcessFailed += (s, e) => { if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) web.Reload(); };
         c.WebMessageReceived += (s, e) => {
-            if (!e.Source.StartsWith(origin + "/")) return;
-            var m = json.Deserialize<Dictionary<string, object>>(e.WebMessageAsJson);
-            var files = (e.AdditionalObjects ?? new object[0]).OfType<CoreWebView2File>().Select(f => f.Path).ToArray();
-            BeginInvoke(new Action(async () => await Answer(m, files)));                  // 對話框不能在這個事件裡面打開
+            try {
+                if (!e.Source.StartsWith(origin + "/")) return;
+                var m = json.Deserialize<Dictionary<string, object>>(e.WebMessageAsJson);
+                // 只有拖進來的檔案會附帶物件；其他訊息去讀它會出錯
+                var files = (string)m["op"] == "paths" ? e.AdditionalObjects.OfType<CoreWebView2File>().Select(f => f.Path).ToArray() : new string[0];
+                BeginInvoke(new Action(async () => await Answer(m, files)));              // 對話框不能在這個事件裡面打開
+            } catch (Exception x) { Note(x); }                                             // 這裡的錯誤 WebView2 會直接吞掉，要自己記下來
         };
         loaded = true;
         if (test != null) c.NavigationCompleted += async (s, e) => { if (!test.Started) ExitCode = await test.Run(this, web, () => { closing = true; Close(); }); };
@@ -140,6 +143,8 @@ class MainWindow : Form {
         python.WaitForExit(2000);
         lock (err) throw new Fail(Say("Pearlite 無法啟動。請把整個壓縮檔解開後再開啟，不要只拿出 Pearlite.exe。", "Pearlite couldn't start. Extract the whole zip file first; don't move Pearlite.exe on its own.") + "\n\n" + err);
     }
+
+    static void Note(Exception x) { try { File.AppendAllText(Path.Combine(Program.Cache, "host.txt"), $"{DateTime.Now:s} {x}\r\n"); } catch (IOException) { } }
 
     void Stop(Exception x) {
         if (test != null) { File.WriteAllText(Path.Combine(test.Out, "host-error.txt"), x.ToString()); ExitCode = 3; }
@@ -190,7 +195,7 @@ class MainWindow : Form {
     async Task Answer(Dictionary<string, object> m, string[] files) {
         var id = m["id"];
         try { Post(new { id, result = await Do((string)m["op"], m, files) }); }
-        catch (Exception x) { Post(new { id, error = x is Fail ? x.Message : x.GetType().Name + ": " + x.Message }); }
+        catch (Exception x) { if (!(x is Fail)) Note(x); Post(new { id, error = x is Fail ? x.Message : x.GetType().Name + ": " + x.Message }); }
     }
 
     async Task<object> Do(string op, Dictionary<string, object> m, string[] files) {
@@ -200,7 +205,7 @@ class MainWindow : Form {
             case "ready": Activate(); return null;
             case "close": closing = true; Close(); return null;
             case "relaunch": Program.Relaunch = true; Close(); return null;
-            case "accent": return Accent();
+            case "accent": return await Task.Run(() => Accent());
             case "paths": return files.Where(f => !string.IsNullOrEmpty(f)).ToArray();
             case "openFile": return OpenFile(S("title"), S("kind"), L("exts"), S("key"), S("dir"), m.TryGetValue("multi", out var b) && b is bool y && y);
             case "openFolder": return FolderPicker.Show(Handle, S("title"), S("dir"));
@@ -230,7 +235,7 @@ class MainWindow : Form {
             var u = new Windows.UI.ViewManagement.UISettings();
             string H(Windows.UI.ViewManagement.UIColorType t) { var c = u.GetColorValue(t); return $"#{c.R:x2}{c.G:x2}{c.B:x2}"; }
             return new[] { H(Windows.UI.ViewManagement.UIColorType.Accent), H(Windows.UI.ViewManagement.UIColorType.AccentLight2) };
-        } catch (Exception) { return null; }                       // 讀不到系統的強調色就用預設的藍
+        } catch (Exception x) { Note(x); return null; }            // 讀不到系統的強調色就用預設的藍
     }
 
     object OpenFile(string title, string kind, string[] exts, string key, string dir, bool multi) {

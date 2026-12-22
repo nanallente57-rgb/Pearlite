@@ -54,7 +54,7 @@ foreach ($part in $Parts | Where-Object { $_ -match '^(ui|templates)-' }) {
     } elseif ($p.ExitCode) { $Failed += "$part ($($p.ExitCode))" }
     foreach ($f in 'ui-results.json', 'host-error.txt') { if (Test-Path (Join-Path $o $f)) { Write-Host "--- $part $f"; Get-Content (Join-Path $o $f) -Encoding utf8 } }
     foreach ($d in 'Library', 'Projects', 'images') { Copy-Item (Join-Path $env:PEARLITE_DATA $d) (Join-Path $o "saved\$d") -Recurse -ErrorAction SilentlyContinue }      # 存下來的圖：拿回 Mac 上確認兩邊通用
-    Get-Content (Join-Path $env:PEARLITE_CACHE 'log.txt') -Encoding utf8 -ErrorAction SilentlyContinue | Set-Content (Join-Path $o 'log.txt') -Encoding utf8
+    Copy-Item (Join-Path $env:PEARLITE_CACHE 'log.txt'), (Join-Path $env:PEARLITE_CACHE 'host.txt') $o -ErrorAction SilentlyContinue
 }
 Start-Sleep 3
 if (Get-Process python -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $Py }) { $Failed += 'python left running' }

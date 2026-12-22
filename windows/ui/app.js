@@ -88,7 +88,7 @@ async function boot() {
     setLang(r.lang, r.table);
     document.documentElement.lang = r.lang;
     Object.assign(S, { settings: r.settings, exports: r.exports, root: r.root, sep: r.sep, version: r.version, docs: [], projects: r.projects, activeProject: r.settings.activeProject || null });
-    if (hosted) { const a = await host('accent').catch(() => null); if (a) accent(a); }
+    if (hosted) { host('accent').then(a => a && accent(a), () => {}); }
     setTimeout(() => { if (!S.ready) { S.slow = true; emit(); } }, 4000);
     emit();
     await loadSpecs();
