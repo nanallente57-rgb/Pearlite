@@ -83,4 +83,5 @@ def main():
     print("使用手冊：3 種語言")
 
 
-main()
+if __name__ == "__main__":
+    main()

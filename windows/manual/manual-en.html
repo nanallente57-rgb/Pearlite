@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pearlite User Manual</title><meta name="viewport" content="width=device-width"><style>
+:root{color-scheme:light dark;--fg:#1d1d1f;--sub:#6e6e73;--line:#d2d2d7;--bg:#fff;--soft:#f5f5f7}
+@media(prefers-color-scheme:dark){:root{--fg:#f5f5f7;--sub:#a1a1a6;--line:#424245;--bg:#1d1d1f;--soft:#2c2c2e}}
+body{font:15px/1.65 "Segoe UI","Microsoft JhengHei UI","Microsoft YaHei UI",sans-serif;color:var(--fg);background:var(--bg);max-width:720px;margin:48px auto 96px;padding:0 24px}
+h1{font-size:30px;line-height:1.25;margin:0 0 12px}h2{font-size:21px;margin:44px 0 10px}h3{font-size:16px;margin:26px 0 6px}
+p{margin:10px 0}ul,ol{padding-left:22px}li{margin:5px 0}a{color:#0066cc;text-decoration:none}a:hover{text-decoration:underline}
+@media(prefers-color-scheme:dark){a{color:#2997ff}}
+nav{columns:2;margin:24px 0;padding:16px 20px;background:var(--soft);border-radius:10px}nav a{display:block;padding:2px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}th{text-align:left;color:var(--sub);font-weight:500}
+th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{white-space:nowrap;padding-right:24px}
+code{font:13px Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+</style></head><body>
+<h1>Pearlite User Manual</h1>
+<p>Pearlite makes figures for papers. Choose a figure type, add your data, and get a vector figure with the size and typeface journals expect. Everything runs on this PC. A screenshot is sent out only if you choose your own model for OCR.</p>
+<nav><a href="#s1">Getting started</a><a href="#s2">Figure types</a><a href="#s3">Editing in the figure</a><a href="#s5">Data</a><a href="#s9">Photos and scale bars</a><a href="#s11">Multi-panel figures</a><a href="#s12">Projects</a><a href="#s15">Export formats</a><a href="#s16">Settings and files</a><a href="#s17">Keyboard shortcuts</a><a href="#s18">Questions</a></nav>
+<h2 id="s1">Getting started</h2>
+<ol>
+<li>Choose a type under New on the left. A new figure starts with sample data so you can see the format.</li>
+<li>Replace it with your own data in the inspector on the right: type, paste or import a file.</li>
+<li>Click what you want to change in the figure: axis titles, ticks, the legend, text or the empty area.</li>
+<li>Press Ctrl+S to save the figure to the library. After that, changes save automatically.</li>
+<li>Press Ctrl+E to export PDF and PNG, or choose other formats from Export in the toolbar.</li>
+</ol>
+<p>To go back to the sample or start empty, use the Example menu next to the Data heading.</p>
+<h2 id="s2">Figure types</h2>
+<table>
+<tr><th>Name</th><th>Use</th></tr>
+<tr><td>Photo</td><td>SEM, TEM and optical photos: scale, cropping, scale bar and annotations</td></tr>
+<tr><td>Line scan</td><td>EDS line scans: element curves and composition regions, with the photo if you like</td></tr>
+<tr><td>Line</td><td>A property against a parameter</td></tr>
+<tr><td>Scatter</td><td>Data points with fitted curves</td></tr>
+<tr><td>Bar</td><td>Single or grouped comparison</td></tr>
+<tr><td>Double-Y</td><td>Bars on the left axis, points and lines on the right</td></tr>
+<tr><td>Radar</td><td>Comparison of several properties</td></tr>
+<tr><td>Comparison</td><td>This work against the literature (Ragone, Ashby plots)</td></tr>
+<tr><td>Series</td><td>A set of curves for one material under different parameters</td></tr>
+<tr><td>Diffraction</td><td>Stacked XRD, Raman or FTIR patterns with a reference card</td></tr>
+<tr><td>Peak fitting</td><td>XPS fitting results and component ratios</td></tr>
+<tr><td>Thermal</td><td>DTA and DSC curves with transition temperatures</td></tr>
+<tr><td>Surface</td><td>A 3D surface: one result over two variables</td></tr>
+<tr><td>Multi-panel</td><td>Several figures in one, labeled (a)(b)(c)</td></tr>
+</table>
+<h2 id="s3">Editing in the figure</h2>
+<ul>
+<li><b>Click</b>: parts you can edit are outlined as you point at them. Click one to open a small card next to it. Press Esc or click an empty area to close it.</li>
+<li><b>Drag</b>: move “This work” in a comparison, the scale bar on a photo, or the boundary between regions. Drag a 3D figure to rotate it.</li>
+<li><b>Arrow keys</b>: nudge the selected photo strip, scan line or annotation.</li>
+<li><b>Figure name</b>: click the title above the canvas to change it.</li>
+</ul>
+<h3 id="s4">Titles and symbols</h3>
+<ul>
+<li>Superscript: select text and click x², or press Ctrl+Shift+=</li>
+<li>Subscript: select text and click x₂, or press Ctrl+=</li>
+<li>Italic: Ctrl+I, for physical quantities</li>
+<li>New line: Shift+Enter</li>
+<li>Greek letters and unit symbols are in the Ω menu</li>
+</ul>
+<h2 id="s5">Data</h2>
+<ul>
+<li><b>Import</b> (Ctrl+Shift+I): CSV, Excel, .xy or .txt. You can also drag a file onto the table. Your data is replaced only after you confirm the columns.</li>
+<li><b>Paste</b> (Ctrl+Shift+V): copy cells in Excel or Origin, then paste.</li>
+<li><b>OCR</b> (Ctrl+Shift+O): select a table on the screen to turn it into data. You can also take a screenshot with Win+Shift+S and choose Paste. The result is shown before it is imported; check the numbers against the original.</li>
+<li><b>Several groups</b>: each group has its own tab. Click ＋ to add one, click a tab again to rename it, and right-click to delete it.</li>
+</ul>
+<p>Moving around a table works as in Excel:</p>
+<table>
+<tr><th>Key</th><th>Action</th></tr>
+<tr><td>↑ ↓</td><td>Row above or below</td></tr>
+<tr><td>← →</td><td>Go to the start or end of the number, then to the next cell</td></tr>
+<tr><td>Tab, Shift+Tab</td><td>Next or previous cell</td></tr>
+<tr><td>Enter, Shift+Enter</td><td>Down or up; Enter in the last row adds a row</td></tr>
+<tr><td>Esc</td><td>Restore the original value</td></tr>
+</table>
+<h3 id="s6">Choosing how OCR works</h3>
+<p>In Settings › OCR:</p>
+<table>
+<tr><th>Option</th><th>Description</th></tr>
+<tr><td>Built-in</td><td>Text recognition in Windows. Works offline and uses your Windows languages</td></tr>
+<tr><td>Your own model</td><td>Uses your own API key: Claude, OpenAI, Gemini, or any service with an OpenAI-compatible API, including Ollama and LM Studio on this computer. Screenshots are sent to that service</td></tr>
+</table>
+<h3 id="s7">Error bars</h3>
+<p>Turn on Error bars, then choose how to enter them. Mean ± error takes values you have already calculated. Replicates takes every measurement, and Pearlite calculates the mean and error (SD or SEM).</p>
+<h3 id="s8">Fitted curves</h3>
+<p>Scatter figures can fit linear, polynomial, exponential, exponential decay, power and logarithmic curves. The equation and R² appear in the figure and below it, where you can copy them.</p>
+<h2 id="s9">Photos and scale bars</h2>
+<p>Pearlite reads the scale from FEI / Thermo, Zeiss, Tescan, Hitachi and JEOL photos and leaves out the info bar. If a photo has no such information, set the scale in one of these ways:</p>
+<ul>
+<li><b>Magnification</b>: enter the magnification and choose the instrument. You can calibrate an instrument once and save it.</li>
+<li><b>Field width</b>: enter the HFW shown on the info bar.</li>
+<li><b>Measured</b>: drag the line over the original scale bar and enter its length.</li>
+</ul>
+<p>Crop… can keep a fixed ratio or magnification. Annotate… adds points, scan lines, boxes, ellipses, arrows, text, boundaries and lengths. Boundaries are traced along the contrast in the photo; click where the line is off to correct it.</p>
+<h3 id="s10">Line scans</h3>
+<p>Import an EDAX line scan (<code>.csv</code> or <code>.xls</code>); if the file records the scan position, its photo and scan line come with it. For other software, import or paste the data. Click + Photo to add a photo: if its scale is known, the scan line gets the right length, and you only drag it into place. In a combined figure, the photo strip stays above the curves. Auto-detect in Regions divides the scan by composition, and you can drag the boundaries in the figure.</p>
+<h2 id="s11">Multi-panel figures</h2>
+<ol>
+<li>Choose a layout, or Automatic.</li>
+<li>Click each panel to choose its figure: from the project, the library, a photo, or an image, PDF or SVG made in another app.</li>
+<li>For an enlarged photo, choose the panel it comes from. Pearlite finds the location and adds the box and connecting lines.</li>
+</ol>
+<p>Align lines up the axes and gives photos at the same magnification the same scale bar. When you change an original figure, the multi-panel figure updates.</p>
+<h2 id="s12">Projects</h2>
+<p>A project keeps the figures of one paper together. A Paper has main text and supporting information. A Collection suits a thesis or proposal and can include whole papers as chapters.</p>
+<ul>
+<li>Drag to reorder; the numbers update.</li>
+<li>Unified style exports every figure with the same journal and typeface. The originals don’t change.</li>
+<li>With a project selected, the library shows only its figures. Click it again to clear the selection.</li>
+<li>Link Folder lists the photos and data in an experiment folder; click one to make a figure. Pearlite only reads these files.</li>
+</ul>
+<h3 id="s13">Pre-submission check</h3>
+<p>Checks the numbered figures for font size, line width, photo resolution, dimensions, sample data and reused photos. Skip an item you have confirmed and it won’t be listed again.</p>
+<h3 id="s14">Exporting a project</h3>
+<p>Export all saves the figures by number: Figure 1, Figure 2… Select Choose folder to save them somewhere else. With Update on save turned on, figures inserted in Word with Link to File stay up to date.</p>
+<h2 id="s15">Export formats</h2>
+<table>
+<tr><th>Format</th><th>Use</th></tr>
+<tr><td>PDF</td><td>Submission and typesetting; text stays editable</td></tr>
+<tr><td>SVG</td><td>Further editing in Illustrator, Inkscape and similar apps</td></tr>
+<tr><td>TIFF</td><td>When a journal asks for a bitmap; 600 dpi</td></tr>
+<tr><td>PNG</td><td>Previews and slides</td></tr>
+</table>
+<p>Figures are drawn at print size. Keep them at 100% in Word so the font sizes stay correct.</p>
+<h2 id="s16">Settings and files</h2>
+<ul>
+<li><b>Settings</b> (Ctrl+,): interface language, interface style and OCR.</li>
+<li><b>Data folder</b>: the library, projects, photos and exports are in <code>%APPDATA%\Pearlite</code>. Open it from the menu at the top left › Data Folder. Backing up this folder backs up all your figures.</li>
+<li><b>Updating Pearlite</b>: close Pearlite, then replace the old folder with the new one. Your data isn’t affected.</li>
+<li><b>Removing Pearlite</b>: delete the folder Pearlite is in. If you no longer need your figures, delete the folder above as well.</li>
+</ul>
+<h2 id="s17">Keyboard shortcuts</h2>
+<table>
+<tr><th>Key</th><th>Action</th></tr>
+<tr><td>Ctrl+S</td><td>Save</td></tr>
+<tr><td>Ctrl+E</td><td>Export PDF and PNG</td></tr>
+<tr><td>Ctrl+Shift+I</td><td>Import data</td></tr>
+<tr><td>Ctrl+Shift+V</td><td>Paste table</td></tr>
+<tr><td>Ctrl+Shift+O</td><td>Recognize table</td></tr>
+<tr><td>Ctrl+Alt+I</td><td>Show or hide the inspector</td></tr>
+<tr><td>Ctrl+,</td><td>Settings</td></tr>
+</table>
+<h2 id="s18">Questions</h2>
+<p><b>The axis range is wrong.</b> Click the ticks to open the card, then clear both the minimum and maximum to return to automatic.</p>
+<p><b>A photo is missing.</b> Imported photos are copied to <code>images</code> in the data folder. If the file was moved, choose the photo again.</p>
+<p><b>A typeface isn’t in the menu.</b> Pearlite uses the typefaces installed on this PC. Calibri and Cambria come with Microsoft Word.</p>
+<p><b>The first launch is slow.</b> Pearlite builds a list of typefaces the first time. Later launches are normal.</p>
+</body></html>

@@ -52,7 +52,9 @@ class Say(Exception):
 
 # 引擎的暫存：固定放在 ~/Library/Caches（以前每次啟動開一個新的暫存資料夾、從來不清，會越積越多）。
 # 預覽圖啟動時清掉；縮圖留著（下次打開專案頁不用重畫），超過 30 天沒更新的才清
-TMP = Path.home() / "Library" / "Caches" / "app.pearlite.Pearlite" / "engine"
+# Windows 版（和其他系統）由 App 用 PEARLITE_CACHE 告訴引擎放哪裡
+CACHE = Path(os.environ.get("PEARLITE_CACHE") or Path.home() / "Library" / "Caches" / "app.pearlite.Pearlite")
+TMP = CACHE / "engine"
 (TMP / "thumbs").mkdir(parents=True, exist_ok=True)
 
 
@@ -386,7 +388,7 @@ def _ocr_engine():
     models = sorted((GLEANER / "models").glob("PaddleOCR-VL*")) if (GLEANER / "models").exists() else []
     if not py.exists() or not models:
         raise Say(tr("找不到 Gleaner 的本機辨識引擎（PaddleOCR-VL），請先在 Gleaner 裡安裝"))
-    cache = Path.home() / "Library/Caches/app.pearlite.Pearlite"
+    cache = CACHE
     cache.mkdir(parents=True, exist_ok=True)
     # 不帶 Pearlite 自己的 PYTHON… 設定（那是給 App 內建的 Python 用的）
     env = {**{k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "HF_HOME": str(cache),

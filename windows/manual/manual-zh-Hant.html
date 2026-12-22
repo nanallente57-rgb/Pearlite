@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>Pearlite 使用手冊</title><meta name="viewport" content="width=device-width"><style>
+:root{color-scheme:light dark;--fg:#1d1d1f;--sub:#6e6e73;--line:#d2d2d7;--bg:#fff;--soft:#f5f5f7}
+@media(prefers-color-scheme:dark){:root{--fg:#f5f5f7;--sub:#a1a1a6;--line:#424245;--bg:#1d1d1f;--soft:#2c2c2e}}
+body{font:15px/1.65 "Segoe UI","Microsoft JhengHei UI","Microsoft YaHei UI",sans-serif;color:var(--fg);background:var(--bg);max-width:720px;margin:48px auto 96px;padding:0 24px}
+h1{font-size:30px;line-height:1.25;margin:0 0 12px}h2{font-size:21px;margin:44px 0 10px}h3{font-size:16px;margin:26px 0 6px}
+p{margin:10px 0}ul,ol{padding-left:22px}li{margin:5px 0}a{color:#0066cc;text-decoration:none}a:hover{text-decoration:underline}
+@media(prefers-color-scheme:dark){a{color:#2997ff}}
+nav{columns:2;margin:24px 0;padding:16px 20px;background:var(--soft);border-radius:10px}nav a{display:block;padding:2px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}th{text-align:left;color:var(--sub);font-weight:500}
+th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{white-space:nowrap;padding-right:24px}
+code{font:13px Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+</style></head><body>
+<h1>Pearlite 使用手冊</h1>
+<p>Pearlite 用來畫論文圖：選一種圖、放進數據，就得到符合期刊尺寸和字體的向量圖。所有東西都在這台電腦上處理；只有在「識圖」選了自己的模型時，才會把那張截圖傳送出去。</p>
+<nav><a href="#s1">開始</a><a href="#s2">圖的種類</a><a href="#s3">在圖上修改</a><a href="#s5">數據</a><a href="#s9">照片與比例尺</a><a href="#s11">拼版</a><a href="#s12">專案</a><a href="#s15">匯出格式</a><a href="#s16">設定與檔案</a><a href="#s17">快捷鍵</a><a href="#s18">常見問題</a></nav>
+<h2 id="s1">開始</h2>
+<ol>
+<li>在左邊的「新圖」選一種圖。新圖先帶著範例數據，方便看格式。</li>
+<li>在右邊的設定面板換成自己的數據：直接打字、貼上，或匯入檔案。</li>
+<li>在圖上點要改的地方：軸標題、刻度、圖例、文字，或圖的空白處。</li>
+<li>按 Ctrl+S 存進圖庫。存過的圖，之後的修改會自動儲存。</li>
+<li>按 Ctrl+E 匯出 PDF 和 PNG，或在工具列的「匯出」選擇其他格式。</li>
+</ol>
+<p>想回到範例或從空白開始，使用「數據」標題右邊的「範例」選單。</p>
+<h2 id="s2">圖的種類</h2>
+<table>
+<tr><th>名稱</th><th>用途</th></tr>
+<tr><td>照片</td><td>SEM、TEM、光學照片：讀取比例、裁切、比例尺、標註</td></tr>
+<tr><td>線掃</td><td>EDS 線掃：元素曲線、成分區域，可以疊在照片上</td></tr>
+<tr><td>折線</td><td>性能隨參數的變化</td></tr>
+<tr><td>散佈</td><td>數據點與擬合曲線</td></tr>
+<tr><td>直條</td><td>單組或分組比較</td></tr>
+<tr><td>雙軸</td><td>左軸直條、右軸點線</td></tr>
+<tr><td>雷達</td><td>多項性能比較</td></tr>
+<tr><td>對比</td><td>本研究和文獻的比較（Ragone、Ashby 圖）</td></tr>
+<tr><td>系列</td><td>同一材料在不同參數下的一組曲線</td></tr>
+<tr><td>繞射</td><td>XRD、Raman、FTIR 圖譜疊圖與標準卡片</td></tr>
+<tr><td>分峰</td><td>XPS 分峰結果與成分比例</td></tr>
+<tr><td>差熱</td><td>DTA、DSC 曲線與轉變溫度</td></tr>
+<tr><td>曲面</td><td>兩個變數對一個結果的立體曲面</td></tr>
+<tr><td>拼版</td><td>把多張圖拼成一張 Figure，自動加上 (a)(b)(c)</td></tr>
+</table>
+<h2 id="s3">在圖上修改</h2>
+<ul>
+<li><b>點一下</b>：可以修改的地方會出現外框，點了就在旁邊打開小卡。按 Esc 或點空白處收起。</li>
+<li><b>拖動</b>：對比圖的「This work」、照片的比例尺、區域的交界可以直接拖。立體圖拖動會旋轉。</li>
+<li><b>方向鍵</b>：微調選中的照片條、掃描線和標註。</li>
+<li><b>圖的名稱</b>：點畫布上方的標題就能改。</li>
+</ul>
+<h3 id="s4">標題與符號</h3>
+<ul>
+<li>上標：選取文字後按 x²，或 Ctrl+Shift+=</li>
+<li>下標：選取文字後按 x₂，或 Ctrl+=</li>
+<li>斜體：Ctrl+I，用於物理量符號</li>
+<li>換行：Shift+Enter</li>
+<li>希臘字母和單位符號在 Ω 選單裡</li>
+</ul>
+<h2 id="s5">數據</h2>
+<ul>
+<li><b>匯入</b>（Ctrl+Shift+I）：CSV、Excel、.xy、.txt，也可以把檔案拖到表格上。確認欄位對應後才會取代原本的數據。</li>
+<li><b>貼上</b>（Ctrl+Shift+V）：在 Excel 或 Origin 複製儲存格後貼上。</li>
+<li><b>識圖</b>（Ctrl+Shift+O）：框選螢幕上的表格，轉成數據。也可以用 Win+Shift+S 截圖後按「貼上」。匯入前會先顯示結果，請和原圖核對數字。</li>
+<li><b>多組數據</b>：每組一個標籤頁。按 ＋ 新增，再點一次標籤改名，按右鍵刪除。</li>
+</ul>
+<p>在表格裡移動的方式和 Excel 相同：</p>
+<table>
+<tr><th>按鍵</th><th>作用</th></tr>
+<tr><td>↑ ↓</td><td>上一列、下一列</td></tr>
+<tr><td>← →</td><td>先移到數字的開頭或結尾，再按一次換格</td></tr>
+<tr><td>Tab、Shift+Tab</td><td>下一格、上一格</td></tr>
+<tr><td>Enter、Shift+Enter</td><td>往下、往上；在最後一列按 Enter 會新增一列</td></tr>
+<tr><td>Esc</td><td>恢復原本的內容</td></tr>
+</table>
+<h3 id="s6">識圖的辨識方式</h3>
+<p>在「設定 › 識圖」選擇：</p>
+<table>
+<tr><th>方式</th><th>說明</th></tr>
+<tr><td>內建</td><td>Windows 的文字辨識，離線使用。辨識的語言和 Windows 的語言設定相同</td></tr>
+<tr><td>自己的模型</td><td>使用自己的 API 金鑰：Claude、OpenAI、Gemini，或相容 OpenAI 格式的服務，包括這台電腦上的 Ollama、LM Studio。截圖會傳送到該服務</td></tr>
+</table>
+<h3 id="s7">誤差棒</h3>
+<p>打開「誤差棒」後選擇輸入方式。「誤差值」填入算好的平均值和誤差；「重複值」填入每次量測的數據，Pearlite 計算平均值和誤差（SD 或 SEM）。</p>
+<h3 id="s8">擬合曲線</h3>
+<p>散佈圖可以擬合線性、多項式、指數、指數衰減、冪函數和對數。方程式和 R² 會寫在圖上，也列在圖的下方，可以複製。</p>
+<h2 id="s9">照片與比例尺</h2>
+<p>Pearlite 會讀取 FEI／Thermo、Zeiss、Tescan、Hitachi、JEOL 照片裡的比例，並排除下方的資訊列。照片沒有這些資訊時，可以用以下方式決定比例：</p>
+<ul>
+<li><b>倍率</b>：輸入放大倍率，並選擇儀器。同一台儀器可以校正後存起來。</li>
+<li><b>視野寬</b>：輸入資訊列上的 HFW。</li>
+<li><b>手動量測</b>：把線拖到照片上原本的比例尺，再輸入它的長度。</li>
+</ul>
+<p>「裁切…」可以固定比例或倍率。「標註…」可以加上點、掃描線、框、圈、箭頭、文字、分界線和長度；分界線會沿著照片的明暗自動描出，不對的地方再點一下修正。</p>
+<h3 id="s10">線掃</h3>
+<p>直接匯入 EDAX 的線掃檔（<code>.csv</code> 或 <code>.xls</code>）；檔案裡有掃描位置的，照片和掃描線會一起帶入。其他軟體的數據用匯入或貼上。按「＋照片」可以加上照片：照片的比例已知時，掃描線的長度會自動設好，拖到掃描的位置就行。放進拼版時，照片條會留在曲線上方。「區域」的「自動判斷」會依成分變化分區，交界可以在圖上拖動。</p>
+<h2 id="s11">拼版</h2>
+<ol>
+<li>選擇版式，或選「自動」。</li>
+<li>點每一格選圖：專案的圖、圖庫、照片，或其他軟體做好的圖片、PDF、SVG。</li>
+<li>放大的照片可以選擇來自哪一格，Pearlite 會找出拍攝的位置並加上框和連線。</li>
+</ol>
+<p>「對齊」會對齊各圖的座標軸，並讓同倍率的照片使用相同的比例尺。原本的圖修改後，拼版會跟著更新。</p>
+<h2 id="s12">專案</h2>
+<p>專案用來整理一篇論文的圖。「論文」包含正文和補充資料；「彙整」適合學位論文或申報書，可以把整篇論文當成一章。</p>
+<ul>
+<li>拖動可以排順序，編號會自動更新。</li>
+<li>「統一樣式」讓匯出的圖使用相同的期刊和字體，原圖不變。</li>
+<li>選中專案後，圖庫只顯示這個專案的圖；再點一次取消。</li>
+<li>「連結資料夾」列出實驗資料夾裡的照片和數據，點一下就能做成圖。Pearlite 只讀取，不會修改原檔。</li>
+</ul>
+<h3 id="s13">投稿前檢查</h3>
+<p>檢查有編號的圖：字級、線寬、照片解析度、尺寸、範例數據，以及重複使用的照片。確認沒有問題的項目可以略過，之後不再列出。</p>
+<h3 id="s14">匯出專案</h3>
+<p>「全部匯出」會依編號存成 Figure 1、Figure 2…。勾選「指定資料夾」可以存到自己選的位置。打開「存檔時自動更新」後，Word 裡用「連結至檔案」插入的圖會跟著更新。</p>
+<h2 id="s15">匯出格式</h2>
+<table>
+<tr><th>格式</th><th>用途</th></tr>
+<tr><td>PDF</td><td>投稿和排版，文字可以編輯</td></tr>
+<tr><td>SVG</td><td>在 Illustrator、Inkscape 等軟體繼續修改</td></tr>
+<tr><td>TIFF</td><td>期刊要求點陣圖時使用，600 dpi</td></tr>
+<tr><td>PNG</td><td>預覽和簡報</td></tr>
+</table>
+<p>圖是照印刷尺寸畫的，放進 Word 時請維持 100% 大小，字級才會正確。</p>
+<h2 id="s16">設定與檔案</h2>
+<ul>
+<li><b>設定</b>（Ctrl+,）：介面語言、介面風格、識圖的辨識方式。</li>
+<li><b>資料夾</b>：圖庫、專案、照片和匯出的圖都在 <code>%APPDATA%\Pearlite</code>，可以從左上角選單的「資料夾」打開。備份這個資料夾就備份了所有的圖。</li>
+<li><b>更新 Pearlite</b>：先關閉 Pearlite，再用新版的資料夾取代舊的，資料不受影響。</li>
+<li><b>移除 Pearlite</b>：刪除 Pearlite 所在的資料夾。不需要圖的時候，再刪除上面的資料夾。</li>
+</ul>
+<h2 id="s17">快捷鍵</h2>
+<table>
+<tr><th>按鍵</th><th>作用</th></tr>
+<tr><td>Ctrl+S</td><td>儲存</td></tr>
+<tr><td>Ctrl+E</td><td>匯出 PDF 和 PNG</td></tr>
+<tr><td>Ctrl+Shift+I</td><td>匯入數據</td></tr>
+<tr><td>Ctrl+Shift+V</td><td>貼上表格</td></tr>
+<tr><td>Ctrl+Shift+O</td><td>識圖</td></tr>
+<tr><td>Ctrl+Alt+I</td><td>顯示或隱藏設定面板</td></tr>
+<tr><td>Ctrl+,</td><td>設定</td></tr>
+</table>
+<h2 id="s18">常見問題</h2>
+<p><b>圖上的軸範圍不對。</b> 點刻度打開小卡，把最小和最大都清空就會恢復自動。</p>
+<p><b>照片找不到。</b> 匯入的照片會複製到資料夾的 <code>images</code>。如果檔案被移走，重新選一次照片即可。</p>
+<p><b>字體沒有出現在選單裡。</b> Pearlite 使用這台電腦安裝的字體；Calibri 和 Cambria 需要安裝 Microsoft Word。</p>
+<p><b>第一次打開比較慢。</b> 第一次需要建立字體清單，之後就會正常。</p>
+</body></html>

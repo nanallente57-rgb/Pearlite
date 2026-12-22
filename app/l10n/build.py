@@ -177,4 +177,5 @@ def main():
         print("注意，這些中文字沒有包 T()：", left[:5])
 
 
-main()
+if __name__ == "__main__":
+    main()

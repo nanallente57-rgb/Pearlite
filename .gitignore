@@ -6,3 +6,5 @@ __pycache__/
 .last_template
 .signing
 docs/images/*.json
+windows/host/bin/
+windows/host/obj/

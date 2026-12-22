@@ -1,0 +1,65 @@
+name: Windows
+# 在 GitHub 的 Windows 電腦上打包，再用打包好的版本跑一遍測試
+on:
+  push:
+    branches: [windows]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        shell: pwsh
+        run: ./windows/build.ps1
+      - name: Prepare a clean copy
+        shell: pwsh
+        run: |
+          # 像使用者一樣：下載的壓縮檔（帶「來自網路」標記）解開到有中文和空格的資料夾
+          $d = New-Item 'C:\下載 測試' -ItemType Directory
+          Expand-Archive (Get-Item build.noindex\windows\Pearlite-*.zip) $d
+          Get-ChildItem $d -Recurse -File | ForEach-Object { Set-Content -LiteralPath $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3" }
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version | Format-List
+          Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue | Select-Object pv | Format-List
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolution: $_" }
+          Get-WindowsCapability -Online -Name 'Language.OCR*' | Where-Object State -eq Installed | Select-Object Name | Format-Table
+      - name: Test
+        shell: pwsh
+        run: ./windows/tests/run.ps1 'C:\下載 測試\Pearlite' results
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: test-results
+          path: results
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Pearlite-windows-x64
+          path: build.noindex/windows/Pearlite-*.zip
+          compression-level: 0
+
+  # 測試結果（文字和截圖）放到 refs/ci/windows，不登入也能用 git 取得；不是分支，頁面上看不到
+  results:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          name: test-results
+          path: ${{ runner.temp }}/results
+      - run: |
+          cd "$RUNNER_TEMP/results"
+          git init -q
+          git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Results of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/ci/windows

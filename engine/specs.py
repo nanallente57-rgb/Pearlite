@@ -78,6 +78,10 @@ def apply_typeface(o):
     import matplotlib as mpl
     from matplotlib import font_manager as fm
     t = o.get("typeface") or "default"
+    if sys.platform == "win32" and t != "default":              # Windows 的 Palatino 叫 Palatino Linotype；電腦上沒有的字體用預設
+        t = {"Palatino": "Palatino Linotype"}.get(t, t)
+        if t not in {f.name for f in fm.fontManager.ttflist}:
+            t = "default"
     # 這幾項樣式檔裡沒有：每次先還原，換回預設字體時才不會留著 LaTeX 風格的設定
     mpl.rcParams.update({"axes.unicode_minus": True, "axes.formatter.use_mathtext": False, "mathtext.fallback": "cm"})
     if t == "default":
@@ -859,7 +863,7 @@ def render_radar(doc):
     mats = [c for c in t.columns if c not in ("dim", "unit", "label", "min", "max", "invert")]
     if len(t) < 3 or not mats:
         ax.text(0.5, 0.5, tr("至少需要 3 個維度和 1 種材料"), ha="center", transform=ax.transAxes,
-                fontfamily=["PingFang TC", "Heiti TC", "Arial Unicode MS"])
+                fontfamily=HINT_FONT)
         ax.set_axis_off()
         return fig
     vals = pd.DataFrame({"material": mats})
@@ -943,7 +947,7 @@ def _long(csv, xcol):
     return [[name, xv, yv] for name in d.columns if name != xcol for xv, yv in zip(d[xcol], d[name])]
 
 
-HINT_FONT = ["PingFang TC", "Heiti TC", "Arial Unicode MS"]     # 畫面上的中文提示（論文字體 Arial 沒有中文字）
+HINT_FONT = (["Microsoft JhengHei", "Microsoft YaHei", "SimHei"] if sys.platform == "win32" else ["PingFang TC", "Heiti TC", "Arial Unicode MS"])     # 畫面上的中文提示（論文字體 Arial 沒有中文字）
 
 
 def _empty(ax, text):

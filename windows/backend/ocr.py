@@ -1,0 +1,226 @@
+"""識圖：把圖片裡的表格變成列、欄。
+・內建：Windows 的文字辨識（由外殼程式呼叫，回傳每個字的位置），這裡照位置排成表格
+・自己的模型：Claude、OpenAI、Gemini，或任何相容 OpenAI 格式的服務（包括這台電腦上的 Ollama、LM Studio）。
+  只有選了這一種才會把截圖送出去；金鑰用 Windows 的帳號加密後存在設定檔，其他帳號、其他電腦解不開"""
+import base64
+import ctypes
+import io
+import json
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from base import WIN, Fail, settings, tr
+
+SERVICES = {"claude": "https://api.anthropic.com/v1", "openai": "https://api.openai.com/v1",
+            "gemini": "https://generativelanguage.googleapis.com/v1beta/openai", "other": ""}
+ASK = ("Read the table in this image. Copy every cell exactly as printed: keep signs, decimal points, units, superscripts and ± values. "
+       "Use an empty string for an empty cell. Do not add, guess, round or convert anything. If there is no table, return an empty list of rows.")
+
+
+# ── 內建：字的位置 → 表格 ────────────────────────────────────────────────
+def table_from_words(words):
+    """words＝[[文字, 左, 上, 寬, 高], …]（像素）"""
+    ws = [(str(t), float(x), float(y), float(x) + float(w), float(y) + float(h)) for t, x, y, w, h in words if str(t).strip() and h > 0]
+    if not ws:
+        return []
+    hs = sorted(w[4] - w[2] for w in ws)
+    H = hs[len(hs) // 2]
+    # 列：垂直中心差不多的一排
+    rows = []
+    for w in sorted(ws, key=lambda w: (w[2] + w[4]) / 2):
+        c = (w[2] + w[4]) / 2
+        if rows and c - rows[-1][0] < 0.6 * H:
+            r = rows[-1]
+            r[1].append(w)
+            r[0] = sum((v[2] + v[4]) / 2 for v in r[1]) / len(r[1])
+        else:
+            rows.append([c, [w]])
+    # 格：同一列裡靠得近的字是同一格
+    cells = []
+    for i, (_, r) in enumerate(rows):
+        r.sort(key=lambda w: w[1])
+        cur = [i, r[0][1], r[0][3], r[0][0]]
+        for t, x0, _, x1, _ in r[1:]:
+            if x0 - cur[2] < 0.75 * H:
+                cur[3] += (" " if x0 - cur[2] > 0.12 * H else "") + t
+                cur[2] = max(cur[2], x1)
+            else:
+                cells.append(cur)
+                cur = [i, x0, x1, t]
+        cells.append(cur)
+    # 欄：窄的格子先定位置；橫跨好幾欄的（合併的標題）不拿來定
+    cols = []
+    for _, x0, x1, _ in sorted(cells, key=lambda c: c[2] - c[1]):
+        hit = [c for c in cols if min(x1, c[1]) - max(x0, c[0]) > 0]
+        if not hit:
+            cols.append([x0, x1])
+        elif len(hit) == 1:
+            hit[0][0], hit[0][1] = min(hit[0][0], x0), max(hit[0][1], x1)
+    cols.sort()
+    out = [[""] * len(cols) for _ in rows]
+    for i, x0, x1, t in cells:
+        k = max(range(len(cols)), key=lambda j: (min(x1, cols[j][1]) - max(x0, cols[j][0]), -abs(x0 + x1 - cols[j][0] - cols[j][1])))
+        out[i][k] = f"{out[i][k]} {t}".strip()
+    return tidy(out)
+
+
+_NUM = re.compile(r"[-+−–]?\d+(?:\.\d+)?(?:\s*±\s*\d+(?:\.\d+)?)?%?")
+_LOOK = str.maketrans("OoQlI|", "000111")
+
+
+def tidy(rows):
+    """常見的認錯：小數點旁邊多了空格、± 認成 + 或「土」、數字欄裡的 O 和 l"""
+    def fix(t):
+        t = re.sub(r"(?<=\d)\s*([.])\s*(?=\d)", r"\1", t)
+        return re.sub(r"(?<=\d)\s*[±土士]\s*(?=\d)", " ± ", t)
+    rows = [[fix(c) for c in r] for r in rows]
+    for k in range(len(rows[0])):
+        body = [r[k] for r in rows[1:] if r[k]]
+        plus = sum(bool(re.fullmatch(r"\d+(\.\d+)?\s*[±+]\s*\d+(\.\d+)?", c)) for c in body)
+        if body and plus >= 0.6 * len(body):
+            for r in rows[1:]:
+                r[k] = re.sub(r"(?<=\d)\s*[+t]\s*(?=\d)", " ± ", r[k])
+        if body and sum(bool(_NUM.fullmatch(c)) for c in body) >= 0.5 * len(body):
+            for r in rows[1:]:
+                v = r[k].translate(_LOOK).replace(" ", "")
+                if not _NUM.fullmatch(r[k]) and _NUM.fullmatch(v):
+                    r[k] = v
+    return rows
+
+
+# ── 自己的模型 ────────────────────────────────────────────────────────
+class _Blob(ctypes.Structure):
+    _fields_ = [("n", ctypes.c_uint32), ("p", ctypes.POINTER(ctypes.c_char))]
+
+
+def _protect(data, undo=False):
+    src, out = _Blob(len(data), ctypes.cast(ctypes.create_string_buffer(data, len(data)), ctypes.POINTER(ctypes.c_char))), _Blob()
+    f = getattr(ctypes.windll.crypt32, "CryptUnprotectData" if undo else "CryptProtectData")
+    if not f(ctypes.byref(src), None, None, None, None, 1, ctypes.byref(out)):
+        return b""
+    r = ctypes.string_at(out.p, out.n)
+    ctypes.windll.kernel32.LocalFree(out.p)
+    return r
+
+
+_keys = {}                                            # 開發時（不是 Windows）只放在記憶體
+
+
+def key(s):
+    if not WIN:
+        return _keys.get(s, "")
+    v = settings.get(f"ocrKey.{s}")
+    return _protect(base64.b64decode(v), undo=True).decode("utf-8", "ignore") if v else ""
+
+
+def set_key(s, v):
+    v = v.strip()
+    if not WIN:
+        _keys[s] = v
+        return {}
+    b = _protect(v.encode()) if v else b""
+    if v and not b:
+        raise Fail(tr("金鑰存不起來"))
+    settings.update({f"ocrKey.{s}": base64.b64encode(b).decode() if b else None})
+    return {}
+
+
+def _model(s):
+    return settings.get(f"ocrModel.{s}") or ("claude-opus-5-5" if s == "claude" else "")
+
+
+def _send(path, s, body=None):
+    base = (settings.get("ocrURL") or "" if s == "other" else SERVICES[s]).strip().rstrip("/")
+    u = urllib.parse.urlsplit(base + path)
+    host = u.hostname
+    if not host:
+        raise Fail(tr("網址不正確"))
+    local = host in ("localhost", "127.0.0.1", "::1") or host.endswith(".local")
+    if u.scheme != "https" and not (u.scheme == "http" and local):
+        raise Fail(tr("網址要用 https 開頭（這台電腦上的服務除外）"))
+    k = key(s)
+    if not k and s != "other":
+        raise Fail(tr("還沒有設定 API 金鑰（設定 › 識圖）"))
+    head = {"User-Agent": "Pearlite"}
+    if s == "claude":
+        head.update({"x-api-key": k, "anthropic-version": "2026-10-21"})
+    elif k:
+        head["Authorization"] = f"Bearer {k}"
+    if body is not None:
+        head["Content-Type"] = "application/json"
+    r = urllib.request.Request(base + path, data=json.dumps(body).encode() if body is not None else None, headers=head)
+    try:
+        with urllib.request.urlopen(r, timeout=120 if body else 20) as resp:
+            return json.loads(resp.read())
+    except urllib.error.HTTPError as e:
+        try:
+            j = json.loads(e.read())
+            said = j["error"]["message"] if isinstance(j.get("error"), dict) else str(j.get("error") or f"HTTP {e.code}")
+        except (ValueError, KeyError, AttributeError):
+            said = f"HTTP {e.code}"
+        word = {401: "金鑰不能用：{0}", 403: "金鑰不能用：{0}", 404: "找不到這個模型或網址：{0}", 429: "用量已達上限，請稍後再試：{0}"}
+        raise Fail(tr(word.get(e.code, "服務回應錯誤：{0}"), said)) from e
+    except (OSError, ValueError) as e:
+        raise Fail(tr("連不到服務：{0}", getattr(e, "reason", e))) from e
+
+
+def models(s):
+    j = _send("/models?limit=100" if s == "claude" else "/models", s)
+    return {"models": sorted(str(m["id"]).removeprefix("models/") for m in j.get("data") or [] if m.get("id"))}
+
+
+def _png(path):
+    """長邊超過 2400 像素的縮小，省流量也省費用"""
+    from PIL import Image
+    im = Image.open(path)
+    im = im.convert("RGB")
+    im.thumbnail((2400, 2400))
+    b = io.BytesIO()
+    im.save(b, "PNG")
+    return base64.b64encode(b.getvalue()).decode()
+
+
+def ask_model(path):
+    """回傳模型寫的文字（JSON 或表格），由引擎整理成列、欄"""
+    s = settings.get("ocrService") or "claude"
+    m = _model(s)
+    if not m:
+        raise Fail(tr("還沒有選模型（設定 › 識圖）"))
+    try:
+        img = _png(path)
+    except OSError as e:
+        raise Fail(tr("讀不出這張圖片")) from e
+    if s == "claude":
+        schema = {"type": "object", "additionalProperties": False, "required": ["rows"],
+                  "properties": {"rows": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}}}}
+        j = _send("/messages", s, {"model": m, "max_tokens": 16000, "output_config": {"format": {"type": "json_schema", "schema": schema}},
+                                   "messages": [{"role": "user", "content": [
+                                       {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": img}},
+                                       {"type": "text", "text": ASK}]}]})
+        if j.get("stop_reason") == "refusal":
+            raise Fail(tr("模型沒有處理這張圖片"))
+        if j.get("stop_reason") == "max_tokens":
+            raise Fail(tr("表格太大，請分成幾塊再框選"))
+        return "".join(b.get("text", "") for b in j.get("content") or [] if b.get("type") == "text")
+    j = _send("/chat/completions", s, {"model": m, "messages": [{"role": "user", "content": [
+        {"type": "text", "text": ASK + ' Reply with JSON only, in the form {"rows": [["…", "…"], …]}.'},
+        {"type": "image_url", "image_url": {"url": "data:image/png;base64," + img}}]}]})
+    c = (j.get("choices") or [{}])[0]
+    if c.get("finish_reason") == "length":
+        raise Fail(tr("表格太大，請分成幾塊再框選"))
+    return (c.get("message") or {}).get("content") or ""
+
+
+def sample(path):
+    """測試用的小表格（設定裡的「測試」）"""
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.new("RGB", (520, 240), "white")
+    d = ImageDraw.Draw(im)
+    f = ImageFont.load_default(36)
+    for i, row in enumerate([["T (K)", "Value"], ["300", "8.95"], ["400", "12.13"]]):
+        for k, t in enumerate(row):
+            d.text((48 + k * 240, 24 + i * 68), t, "black", font=f)
+    im.save(path)
+    return path
